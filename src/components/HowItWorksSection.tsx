@@ -5,31 +5,31 @@ import { UnityMark } from "@/components/UnityLogo";
 const NODES = [
   {
     title: "Proof of Ink",
-    subtitle: "X Rank & Score",
+    subtitle: "X Rank",
     icon: Trophy,
     delayClass: "",
   },
   {
     title: "Ink Mainnet",
-    subtitle: "Live Onchain Stats",
+    subtitle: "Wallet Activity",
     icon: Activity,
     delayClass: "unity-beam-pulse-delay-1",
   },
   {
-    title: "Signed Attest",
-    subtitle: "Verified Snapshot",
+    title: "Unity Score",
+    subtitle: "Verified Tier",
     icon: FileCheck2,
     delayClass: "unity-beam-pulse-delay-2",
   },
   {
     title: "Stats NFT",
-    subtitle: "Dynamic Onchain Card",
+    subtitle: "Onchain Pass",
     icon: CreditCard,
     delayClass: "unity-beam-pulse-delay-3",
   },
   {
     title: "1,111 Unity",
-    subtitle: "Gated Collection",
+    subtitle: "Gated Mint",
     icon: Layers,
     delayClass: "unity-beam-pulse-delay-4",
   },
@@ -46,36 +46,32 @@ const BEAM_PATHS = [
 export function HowItWorksSection() {
   return (
     <section
-      className="relative overflow-hidden border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-[#f5f0ff]/[0.07] py-16 sm:py-20"
     >
       {/* Centered soft violet spotlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 h-[340px] w-[520px] -translate-x-1/2 rounded-full blur-[90px]"
+        className="pointer-events-none absolute left-1/2 top-20 h-[300px] w-[480px] -translate-x-1/2 rounded-full blur-[90px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(148, 103, 254, 0.2) 0%, rgba(201, 175, 255, 0.08) 45%, rgba(12, 11, 16, 0) 74%)",
+            "radial-gradient(circle, rgba(148, 103, 254, 0.18) 0%, rgba(201, 175, 255, 0.07) 45%, rgba(12, 11, 16, 0) 74%)",
         }}
       />
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         {/* Centered Editorial Heading */}
-        <div className="mx-auto max-w-[680px] text-center">
+        <div className="mx-auto max-w-[640px] text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
-            Architecture
+            How Unity Works
           </p>
           <h2 className="section-display mt-3 text-[#fcfaff]">
             One community,{" "}
             <span className="text-[#c9afff]">connected on Ink.</span>
           </h2>
-          <p className="mt-4 text-[15px] leading-[1.65] text-[#aaa1b7] sm:text-[16px]">
-            Your offchain voice and onchain footprint converge into a single cryptographically signed
-            pass—unlocking permanent membership in the 1,111 Unity collection.
-          </p>
         </div>
 
         {/* Central Glowing Emblem Pedestal */}
-        <div className="mt-12 flex flex-col items-center">
+        <div className="mt-10 flex flex-col items-center">
           <div className="relative flex h-[76px] w-[76px] items-center justify-center rounded-[12px] border border-[#c9afff]/35 bg-[#141219] shadow-[0_0_40px_rgba(148,103,254,0.28)]">
             <div
               aria-hidden="true"

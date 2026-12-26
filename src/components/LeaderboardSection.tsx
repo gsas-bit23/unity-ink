@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import type { XBoardEntry } from "@/lib/x-data";
 
 interface LeaderboardResponse {
@@ -53,9 +53,12 @@ export function LeaderboardSection() {
               Ink community{" "}
               <span className="text-[#c9afff]">contributors.</span>
             </h1>
-            <p className="mt-3 max-w-[540px] text-[14px] text-[#aaa1b7]">
-              Select any contributor to open their Proof of Ink score and preview their onchain Stats NFT.
-            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#aaa1b7]">
+              <span>Select any creator to inspect their Unity score and Stats NFT.</span>
+              <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1 text-[13px]">
+                How scoring works <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -111,7 +114,7 @@ export function LeaderboardSection() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[14px]">
               <thead>
-                <tr className="border-b border-[#f5f0ff]/[0.09] bg-[#0f0e14] font-mono text-[11px] uppercase tracking-[0.12em] text-[#aaa1b7]">
+                <tr className="border-b border-[#f5f0ff]/[0.09] bg-[#0f0e14]/70 font-mono text-[11px] uppercase tracking-[0.12em] text-[#aaa1b7]">
                   <th className="py-3.5 pl-5 pr-4 font-normal">Rank</th>
                   <th className="py-3.5 pr-4 font-normal">Handle</th>
                   <th className="py-3.5 pr-4 text-right font-normal">Ink Score</th>

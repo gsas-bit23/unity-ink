@@ -10,6 +10,7 @@ import {
   Fingerprint,
   Layers,
   Trophy,
+  BookOpen,
   ArrowUpRight,
   AlertTriangle,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { href: "/stats", label: "Stats & Mint", shortLabel: "Stats", icon: Fingerprint },
   { href: "/collection", label: "1,111 Collection", shortLabel: "1,111", icon: Layers },
   { href: "/leaderboard", label: "Leaderboard", shortLabel: "Ranks", icon: Trophy },
+  { href: "/docs", label: "Docs", shortLabel: "Docs", icon: BookOpen },
 ] as const;
 
 export function WalletHeader() {
@@ -111,8 +113,21 @@ export function WalletHeader() {
             </div>
           </form>
 
-          {/* Right: Chain switch + Connect wallet */}
+          {/* Right: Docs link + Chain switch + Connect wallet */}
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/docs"
+              aria-current={isRouteActive("/docs") ? "page" : undefined}
+              className={`inline-flex h-[36px] items-center gap-1.5 rounded-[4px] border px-2.5 text-[13px] font-medium transition sm:px-3 ${
+                isRouteActive("/docs")
+                  ? "border-[#c9afff]/40 bg-[#231b32] text-[#c9afff]"
+                  : "border-transparent text-[#aaa1b7] hover:border-[#f5f0ff]/[0.1] hover:bg-[#141219] hover:text-[#fcfaff]"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Docs</span>
+            </Link>
+
             {connectedAddress && !isInk && (
               <button
                 type="button"
@@ -160,7 +175,7 @@ export function WalletHeader() {
         {/* Mobile / Tablet Route Navigation */}
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-4 border-t border-[#f5f0ff]/[0.07] bg-[#0c0b10] lg:hidden"
+          className="grid grid-cols-5 border-t border-[#f5f0ff]/[0.07] bg-[#0c0b10]/95 lg:hidden"
         >
           {NAV_ITEMS.map(({ href, shortLabel, label, icon: Icon }) => {
             const active = isRouteActive(href);
@@ -169,7 +184,7 @@ export function WalletHeader() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center justify-center gap-1.5 border-b-2 px-1.5 py-2.5 text-[12px] font-medium transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-2 text-[10px] font-medium transition ${
                   active
                     ? "border-[#c9afff] bg-[#231b32] text-[#fcfaff]"
                     : "border-transparent text-[#aaa1b7] hover:bg-[#141219] hover:text-[#fcfaff]"
@@ -180,8 +195,8 @@ export function WalletHeader() {
                     active ? "text-[#c9afff]" : "text-[#aaa1b7]"
                   }`}
                 />
-                <span className="truncate sm:hidden">{shortLabel}</span>
-                <span className="hidden truncate sm:inline">{label}</span>
+                <span className="sm:hidden">{shortLabel}</span>
+                <span className="hidden sm:inline">{label}</span>
               </Link>
             );
           })}
@@ -191,7 +206,7 @@ export function WalletHeader() {
       {/* Desktop Left Icon Rail */}
       <aside
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[60px] flex-col items-center justify-between border-r border-[#f5f0ff]/[0.09] bg-[#0c0b10] py-4 lg:flex"
+        className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[60px] flex-col items-center justify-between border-r border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md py-4 lg:flex"
       >
         <nav className="flex flex-col items-center gap-2">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

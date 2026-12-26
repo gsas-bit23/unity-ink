@@ -18,9 +18,6 @@ import { formatEther, isAddress } from "viem";
 import {
   IS_SEPOLIA_MINT,
   MINT_CHAIN,
-  MINT_CHAIN_LABEL,
-  STATS_NFT_ADDRESS,
-  UNITY_NFT_ADDRESS,
 } from "@/lib/contracts";
 import { CollectionShowcase } from "@/components/CollectionShowcase";
 import {
@@ -28,39 +25,6 @@ import {
   useUnity,
   type WalletGateStatus,
 } from "@/components/UnityProvider";
-
-const TIERS = [
-  {
-    name: "Genesis",
-    range: "850 – 1,000",
-    detail: "Top Proof of Ink leaders with deep Ink Mainnet transaction history and longevity.",
-    highlight: true,
-  },
-  {
-    name: "Architect",
-    range: "650 – 849",
-    detail: "High-conviction ecosystem builders active across both X discourse and onchain apps.",
-    highlight: false,
-  },
-  {
-    name: "Builder",
-    range: "400 – 649",
-    detail: "Consistent Ink contributors with established wallet momentum and community presence.",
-    highlight: false,
-  },
-  {
-    name: "Voyager",
-    range: "180 – 399",
-    detail: "Active Ink Mainnet explorers growing their rank and onchain footprint.",
-    highlight: false,
-  },
-  {
-    name: "Explorer",
-    range: "0 – 179",
-    detail: "Fresh Ink community wallets taking their first verified step onchain.",
-    highlight: false,
-  },
-] as const;
 
 function shortAddr(addr: string) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
@@ -178,13 +142,12 @@ export function CollectionWorkspace() {
               </div>
 
               {!contractsDeployed && (
-                <p className="mt-4 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2.5 text-[12px] text-[#aaa1b7]">
-                  <strong className="font-medium text-[#e2dce9]">Interactive Preview Mode:</strong> Contracts are not
-                  configured in env yet—mint a simulated Stats NFT on{" "}
+                <p className="mt-4 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2 text-[12px] text-[#aaa1b7]">
+                  <strong className="font-medium text-[#e2dce9]">Preview Mode:</strong> Mint a preview Stats NFT on{" "}
                   <Link href="/stats" className="text-[#c5abff] hover:text-[#e8dfff] hover:underline">
-                    /stats
+                    Stats &amp; Mint
                   </Link>{" "}
-                  to test unlocking Unity 1,111 before {MINT_CHAIN_LABEL} deploy.
+                  to test unlocking Unity 1,111.
                 </p>
               )}
 
@@ -325,31 +288,15 @@ export function CollectionWorkspace() {
                 </div>
               )}
 
-              {/* Contract verification footer */}
-              {(STATS_NFT_ADDRESS || UNITY_NFT_ADDRESS) && (
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#f5f0ff]/[0.07] pt-4 font-mono text-[11px] text-[#aaa1b7]">
-                  {STATS_NFT_ADDRESS && (
-                    <a
-                      href={`${MINT_CHAIN.blockExplorerUrls[0]}/address/${STATS_NFT_ADDRESS}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition hover:text-[#c9afff]"
-                    >
-                      Stats Contract: {shortAddr(STATS_NFT_ADDRESS)} <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                  {UNITY_NFT_ADDRESS && (
-                    <a
-                      href={`${MINT_CHAIN.blockExplorerUrls[0]}/address/${UNITY_NFT_ADDRESS}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition hover:text-[#c9afff]"
-                    >
-                      Unity Contract: {shortAddr(UNITY_NFT_ADDRESS)} <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              )}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f5f0ff]/[0.07] pt-4 text-[12px] text-[#aaa1b7]">
+                <span>Tiers, gating rules, and verified contracts live in Docs.</span>
+                <Link
+                  href="/docs"
+                  className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"
+                >
+                  Read docs <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
             {/* Right 5 cols: Wallet Eligibility Check */}
@@ -360,9 +307,8 @@ export function CollectionWorkspace() {
                   Check wallet eligibility
                 </h2>
               </div>
-              <p className="mt-2 text-[13px] leading-[1.6] text-[#aaa1b7]">
-                Verify whether any Ink wallet holds a Stats NFT pass and is eligible to mint from the
-                1,111 Unity collection.
+              <p className="mt-2 text-[13px] text-[#aaa1b7]">
+                Check if any wallet holds a Stats NFT pass and can mint.
               </p>
 
               <form onSubmit={handleCheckWallet} className="mt-4 space-y-3">
@@ -461,56 +407,19 @@ export function CollectionWorkspace() {
         </div>
       </section>
 
-      {/* Tier Overview Section */}
-      <section className="border-t border-[#f5f0ff]/[0.07] py-14 sm:py-20">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
-                Onchain Identity Tiers
-              </p>
-              <h2 className="section-display mt-3 text-[#fcfaff]">
-                Five tiers,{" "}
-                <span className="text-[#c9afff]">100% earned on Ink.</span>
-              </h2>
-              <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-                Your Unity tier is derived directly from your combined Proof of Ink X score (up to
-                500) and live Ink Mainnet onchain score (up to 500), rendered permanently in SVG.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/stats" className="ins-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[14px]">
-                Calculate your tier
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/leaderboard" className="ins-link-secondary">
-                View leaderboard
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            {TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className={`ink-card rounded-[6px] p-5 transition ${
-                  tier.highlight
-                    ? "border-[#c9afff]/40 bg-[#181424]"
-                    : "hover:border-[#c9afff]/40"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[16px] font-medium tracking-[-0.02em] text-[#fcfaff]">
-                    {tier.name}
-                  </h3>
-                  <span className="rounded-[3px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-2 py-0.5 font-mono text-[10px] text-[#c9afff]">
-                    {tier.range}
-                  </span>
-                </div>
-                <p className="mt-3 text-[13px] leading-[1.55] text-[#aaa1b7]">{tier.detail}</p>
-              </div>
-            ))}
+      {/* Compact Docs Link Strip */}
+      <section className="border-t border-[#f5f0ff]/[0.07] py-10 sm:py-12">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+          <p className="text-[14px] text-[#aaa1b7]">
+            Looking for tier ranges, scoring details, or verified contracts?
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1.5">
+              Read docs <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link href="/leaderboard" className="ins-link-secondary">
+              View leaderboard
+            </Link>
           </div>
         </div>
       </section>

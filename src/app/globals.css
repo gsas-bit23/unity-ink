@@ -269,11 +269,13 @@ html {
   .border-\[\#f5f0ff\]\/\[0\.16\] { border-color: rgba(245, 240, 255, 0.16); }
 
   .bg-\[\#0c0b10\]\/45 { background-color: rgba(12, 11, 16, 0.45); }
+  .bg-\[\#0c0b10\]\/70 { background-color: rgba(12, 11, 16, 0.7); }
   .bg-\[\#0c0b10\]\/95 { background-color: rgba(12, 11, 16, 0.95); }
   .bg-\[\#0f0e14\]\/70 { background-color: rgba(15, 14, 20, 0.7); }
   .bg-\[\#141219\]\/85 { background-color: rgba(20, 18, 25, 0.85); }
   .bg-\[\#141219\]\/90 { background-color: rgba(20, 18, 25, 0.9); }
   .bg-\[\#141219\]\/95 { background-color: rgba(20, 18, 25, 0.95); }
+  .bg-\[\#181424\]\/90 { background-color: rgba(24, 20, 36, 0.9); }
   .bg-\[\#aaa1b7\]\/45 { background-color: rgba(170, 161, 183, 0.45); }
   .bg-\[\#c9afff\]\/10 { background-color: rgba(201, 175, 255, 0.1); }
   .bg-\[\#c9afff\]\/55 { background-color: rgba(201, 175, 255, 0.55); }
@@ -295,6 +297,7 @@ html {
   .hover\:border-\[\#c9afff\]\/40:hover { border-color: rgba(201, 175, 255, 0.4); }
   .hover\:border-\[\#c9afff\]\/45:hover { border-color: rgba(201, 175, 255, 0.45); }
   .hover\:border-\[\#c9afff\]\/75:hover { border-color: rgba(201, 175, 255, 0.75); }
+  .hover\:border-\[\#f5f0ff\]\/\[0\.1\]:hover { border-color: rgba(245, 240, 255, 0.1); }
   .hover\:bg-\[\#1d1925\]\/80:hover { background-color: rgba(29, 25, 37, 0.8); }
   .focus\:border-\[\#c9afff\]\/60:focus { border-color: rgba(201, 175, 255, 0.6); }
   .focus\:border-\[\#c9afff\]\/65:focus { border-color: rgba(201, 175, 255, 0.65); }

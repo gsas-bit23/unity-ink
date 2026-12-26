@@ -8,9 +8,9 @@ import { UnityCrystalHero, UnityMark } from "@/components/UnityLogo";
 export function HeroSection() {
   return (
     <section
-      className="relative overflow-hidden bg-[#0b0611] pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
+      className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
     >
-      {/* Pure SVG Atmospheric Obsidian-Violet Horizon Landscape */}
+      {/* Pure SVG Atmospheric Obsidian-Violet Horizon Landscape (transparent sky for AmbientStarfield) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -20,55 +20,32 @@ export function HeroSection() {
         >
           <defs>
             <radialGradient id="hero-sky-glow" cx="68%" cy="56%" r="55%">
-              <stop offset="0%" stopColor="#9467fe" stopOpacity="0.28" />
-              <stop offset="38%" stopColor="#4c219c" stopOpacity="0.14" />
-              <stop offset="78%" stopColor="#0b0611" stopOpacity="0" />
+              <stop offset="0%" stopColor="#9467fe" stopOpacity="0.26" />
+              <stop offset="38%" stopColor="#4c219c" stopOpacity="0.12" />
+              <stop offset="78%" stopColor="#0c0b10" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="hero-horizon-bloom" cx="66%" cy="77%" r="42%">
-              <stop offset="0%" stopColor="#c9afff" stopOpacity="0.32" />
-              <stop offset="45%" stopColor="#7c4dff" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#0b0611" stopOpacity="0" />
+              <stop offset="0%" stopColor="#c9afff" stopOpacity="0.3" />
+              <stop offset="45%" stopColor="#7c4dff" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#0c0b10" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="hero-water-fade" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#170d2b" stopOpacity="0.92" />
-              <stop offset="42%" stopColor="#0d0718" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#0b0611" stopOpacity="1" />
+              <stop offset="0%" stopColor="#170d2b" stopOpacity="0.72" />
+              <stop offset="55%" stopColor="#0d0718" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#0c0b10" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="hero-ridge-far" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1b1033" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#0d0717" stopOpacity="0.98" />
+              <stop offset="0%" stopColor="#1b1033" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#0d0717" stopOpacity="0.82" />
             </linearGradient>
             <linearGradient id="hero-ridge-near" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#120a21" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#090510" stopOpacity="1" />
+              <stop offset="0%" stopColor="#120a21" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#090510" stopOpacity="0.86" />
             </linearGradient>
           </defs>
 
-          {/* Deep obsidian canvas + ambient sky luminescence */}
-          <rect width="1440" height="680" fill="#0b0611" />
+          {/* Ambient sky luminescence */}
           <rect width="1440" height="680" fill="url(#hero-sky-glow)" />
-
-          {/* Ambient starfield */}
-          <g fill="#fcfaff">
-            <circle cx="118" cy="96" r="1" opacity="0.45" />
-            <circle cx="234" cy="64" r="1.2" opacity="0.3" />
-            <circle cx="380" cy="128" r="0.9" opacity="0.4" />
-            <circle cx="520" cy="72" r="1.1" opacity="0.35" />
-            <circle cx="645" cy="140" r="0.9" opacity="0.28" />
-            <circle cx="790" cy="58" r="1.3" opacity="0.5" />
-            <circle cx="912" cy="112" r="1" opacity="0.35" />
-            <circle cx="1065" cy="76" r="1.4" opacity="0.55" />
-            <circle cx="1194" cy="134" r="1" opacity="0.4" />
-            <circle cx="1328" cy="84" r="1.2" opacity="0.45" />
-            <circle cx="164" cy="218" r="0.8" opacity="0.25" />
-            <circle cx="448" cy="244" r="1" opacity="0.3" />
-            <circle cx="842" cy="198" r="1.1" opacity="0.35" />
-            <circle cx="1276" cy="208" r="0.9" opacity="0.3" />
-            <circle cx="1392" cy="166" r="1.1" opacity="0.35" />
-            <circle cx="712" cy="92" r="1.5" fill="#c9afff" opacity="0.6" />
-            <circle cx="1142" cy="62" r="1.4" fill="#c9afff" opacity="0.5" />
-            <circle cx="295" cy="162" r="1.3" fill="#c9afff" opacity="0.4" />
-          </g>
 
           {/* Horizon violet atmospheric bloom */}
           <ellipse cx="960" cy="520" rx="620" ry="180" fill="url(#hero-horizon-bloom)" />
@@ -127,9 +104,8 @@ export function HeroSection() {
               <span className="text-[#c9afff]">Unity.</span>
             </h1>
 
-            <p className="mt-5 max-w-[540px] text-[16px] leading-[1.6] text-[#aaa1b7] sm:text-[18px]">
-              Verify your Proof of Ink rank and onchain activity. Mint your Stats NFT to unlock the
-              1,111-supply Unity collection.
+            <p className="mt-4 max-w-[520px] text-[16px] leading-[1.55] text-[#aaa1b7] sm:text-[18px]">
+              Verify your Ink rank and activity, mint your Stats NFT, and unlock the 1,111 collection.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-6">
@@ -142,10 +118,10 @@ export function HeroSection() {
               </Link>
 
               <Link
-                href="/collection"
+                href="/docs"
                 className="ins-link-secondary inline-flex items-center gap-1.5"
               >
-                Explore 1,111 collection
+                Read docs
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

@@ -27,18 +27,14 @@ export function CommunityMarquee() {
   return (
     <div
       aria-label="Top Proof of Ink contributors"
-      className="unity-marquee-container relative overflow-hidden border-y border-[#f5f0ff]/[0.09] bg-[#0f0e14] py-3.5"
+      className="unity-marquee-container relative overflow-hidden border-y border-[#f5f0ff]/[0.09] bg-[#0f0e14]/70 py-3.5 backdrop-blur-[2px]"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+      }}
     >
-      {/* Left & right atmospheric edge fades */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#0f0e14] to-transparent sm:w-28"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#0f0e14] to-transparent sm:w-28"
-      />
-
       {creators.length > 0 ? (
         <div className="unity-marquee-track items-center">
           {[0, 1].map((dup) => (

@@ -16,14 +16,14 @@ export function FinalCtaBanner() {
   };
 
   return (
-    <section className="relative overflow-hidden border-t border-[#f5f0ff]/[0.09] bg-[#0b0611] py-20 sm:py-28">
+    <section className="relative overflow-hidden border-t border-[#f5f0ff]/[0.09] py-16 sm:py-24">
       {/* Atmospheric obsidian-violet glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 68% 72% at 50% 100%, rgba(148, 103, 254, 0.24) 0%, rgba(76, 33, 156, 0.1) 42%, rgba(11, 6, 17, 0) 76%)",
+            "radial-gradient(ellipse 68% 72% at 50% 100%, rgba(148, 103, 254, 0.22) 0%, rgba(76, 33, 156, 0.08) 42%, rgba(12, 11, 16, 0) 76%)",
         }}
       />
       <div
@@ -40,8 +40,8 @@ export function FinalCtaBanner() {
           Find your{" "}
           <span className="text-[#c9afff]">Unity rank.</span>
         </h2>
-        <p className="mx-auto mt-4 max-w-[480px] text-[15px] leading-[1.6] text-[#aaa1b7]">
-          Look up your Proof of Ink handle or Ink Mainnet wallet to verify your score and mint onchain.
+        <p className="mx-auto mt-3 max-w-[460px] text-[15px] leading-[1.55] text-[#aaa1b7]">
+          Enter your X handle or Ink wallet to check your score and mint onchain.
         </p>
 
         <form

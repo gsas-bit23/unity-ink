@@ -22,7 +22,6 @@ import type { OnchainStatsResult } from "@/lib/onchain";
 import {
   IS_SEPOLIA_MINT,
   MINT_CHAIN,
-  MINT_CHAIN_LABEL,
 } from "@/lib/contracts";
 import { buildStatsNftSvg, buildUnityCollectionSvg, unityTierOf } from "@/lib/svg-preview";
 import { useUnity } from "@/components/UnityProvider";
@@ -276,6 +275,12 @@ export function LookupWorkspace({
             Your Ink identity,{" "}
             <span className="text-[#c9afff]">verified onchain.</span>
           </h1>
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#aaa1b7]">
+            <span>Verify your rank and wallet activity, then mint your Stats NFT.</span>
+            <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1 text-[13px]">
+              How scoring works <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
 
         {/* Sample quick handles */}
@@ -485,16 +490,16 @@ export function LookupWorkspace({
                   </div>
                 </>
               ) : (
-                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-3 text-[13px] text-[#aaa1b7]">
-                  {xStats?.query || xHandle ? (
-                    <>
-                      <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is currently
-                      unranked on Proof of Ink. You can still mint your Stats NFT with your live Ink Mainnet stats.
-                    </>
-                  ) : (
-                    "Enter an X handle above to combine your Proof of Ink rank with your Ink Mainnet activity."
-                  )}
-                </p>
+                  <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-2.5 text-[13px] text-[#aaa1b7]">
+                    {xStats?.query || xHandle ? (
+                      <>
+                        <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is unranked on
+                        Proof of Ink—your Ink Mainnet activity still counts.
+                      </>
+                    ) : (
+                      "Add an X handle above to include your Proof of Ink rank."
+                    )}
+                  </p>
               )}
             </div>
 
@@ -540,40 +545,22 @@ export function LookupWorkspace({
                     />
                   </div>
 
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f5f0ff]/[0.07] pt-3 font-mono text-[11px] text-[#aaa1b7]">
-                    <div className="flex flex-wrap gap-3">
-                      <span>
-                        Tx <strong className="text-[#e2dce9]">{onchainStats.scoreBreakdown.txPoints}</strong>/240
-                      </span>
-                      <span>
-                        Bal <strong className="text-[#e2dce9]">{onchainStats.scoreBreakdown.balancePoints}</strong>/100
-                      </span>
-                      <span>
-                        Age <strong className="text-[#e2dce9]">{onchainStats.scoreBreakdown.agePoints}</strong>/100
-                      </span>
-                      <span>
-                        30d <strong className="text-[#e2dce9]">{onchainStats.scoreBreakdown.momentumPoints}</strong>/60
-                      </span>
+                  {onchainStats.coreTokens.length > 0 && (
+                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-[#f5f0ff]/[0.07] pt-3 font-mono text-[11px]">
+                      {onchainStats.coreTokens.map((t) => (
+                        <span
+                          key={t.symbol}
+                          className="rounded-[3px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-1.5 py-0.5 text-[#e2dce9]"
+                        >
+                          {t.balance} {t.symbol}
+                        </span>
+                      ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {onchainStats.coreTokens.length > 0 ? (
-                        onchainStats.coreTokens.map((t) => (
-                          <span
-                            key={t.symbol}
-                            className="rounded-[3px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-1.5 py-0.5 text-[#e2dce9]"
-                          >
-                            {t.balance} {t.symbol}
-                          </span>
-                        ))
-                      ) : (
-                        <span>{onchainStats.dataSources.join(" · ")}</span>
-                      )}
-                    </div>
-                  </div>
+                  )}
                 </>
               ) : (
-                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-3 text-[13px] text-[#aaa1b7]">
-                  Enter an Inkchain wallet address above to pull live onchain stats from Ink Mainnet.
+                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-2.5 text-[13px] text-[#aaa1b7]">
+                  Enter a wallet address above to check live Ink Mainnet activity.
                 </p>
               )}
             </div>
@@ -609,10 +596,9 @@ export function LookupWorkspace({
               </div>
 
               {!contractsDeployed && (
-                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2.5 text-[12px] text-[#aaa1b7]">
-                  <strong className="font-medium text-[#e2dce9]">Interactive Preview Mode:</strong> Contracts are not
-                  configured in env yet—test the full two-step unlock flow and live onchain SVG artwork below before{" "}
-                  {MINT_CHAIN_LABEL} deploy.
+                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2 text-[12px] text-[#aaa1b7]">
+                  <strong className="font-medium text-[#e2dce9]">Preview Mode:</strong> Try the two-step unlock flow
+                  below.
                 </p>
               )}
 
@@ -672,8 +658,13 @@ export function LookupWorkspace({
                 </button>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#aaa1b7]">
-                <span>Want to inspect collection tiers or check another wallet&apos;s eligibility?</span>
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <Link
+                  href="/docs"
+                  className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"
+                >
+                  Read docs <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
                 <Link
                   href="/collection"
                   className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"

@@ -23,7 +23,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
     const specs = [
       { tokenId: 404, tier: "Builder", xHandle: "inkbuilder", label: "Builder · #404" },
       { tokenId: 1, tier: "Genesis", xHandle: "unitygenesis", label: "Genesis · #001" },
-      { tokenId: 777, tier: "Legend", xHandle: "inklegend", label: "Legend · #777" },
+      { tokenId: 777, tier: "Architect", xHandle: "inkarchitect", label: "Architect · #777" },
     ];
     return specs.map((s) => ({
       ...s,
@@ -45,8 +45,8 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
     <section
       className={
         isHero
-          ? "pt-12 pb-10 sm:pt-16 sm:pb-14"
-          : "border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
+          ? "pt-10 pb-8 sm:pt-14 sm:pb-12"
+          : "border-t border-[#f5f0ff]/[0.07] py-16 sm:py-24"
       }
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
@@ -88,7 +88,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                 </div>
               </div>
 
-              {/* Right Card — Legend */}
+              {/* Right Card — Architect */}
               <div className="group relative z-10 -ml-12 w-[124px] rotate-[10deg] translate-y-4 rounded-[10px] border border-[#f5f0ff]/[0.14] bg-[#141219] p-1.5 shadow-[0_20px_50px_rgba(7,3,18,0.75)] transition-all duration-300 hover:z-30 hover:-translate-y-2 hover:rotate-[6deg] hover:border-[#c9afff]/45 sm:-ml-16 sm:w-[196px]">
                 <div className="overflow-hidden rounded-[6px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,10 +119,8 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               </h2>
             )}
 
-            <p className="mt-5 max-w-[520px] text-[15px] leading-[1.68] text-[#aaa1b7] sm:text-[16px]">
-              Strictly capped at <span className="text-[#e2dce9]">1,111 generative onchain pieces</span> and gated
-              directly at the smart-contract level—only wallets holding an Ink Unity Stats NFT can mint,
-              ensuring every piece belongs to a verified Ink contributor.
+            <p className="mt-4 max-w-[480px] text-[15px] leading-[1.6] text-[#aaa1b7] sm:text-[16px]">
+              1,111 onchain pieces, 1 per wallet—exclusively for Stats NFT holders.
             </p>
 
             {/* Live Supply Metric Card */}
@@ -150,7 +148,14 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               </div>
             </div>
 
-            {!isHero && (
+            {isHero ? (
+              <div className="mt-5">
+                <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1.5">
+                  How tiers &amp; gating work
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ) : (
               <div className="mt-7 flex flex-wrap items-center gap-5">
                 <Link
                   href="/collection"
@@ -165,7 +170,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                 </Link>
 
                 <Link href="/leaderboard" className="ins-link-secondary">
-                  Browse Ink leaderboard
+                  Browse leaderboard
                 </Link>
               </div>
             )}
