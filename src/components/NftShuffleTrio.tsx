@@ -6,10 +6,10 @@ import { SHOWCASE_TOKENS } from "@/data/collection-showcase";
 
 const TOKENS = SHOWCASE_TOKENS;
 const N = TOKENS.length;
-/** Each card holds its NFT for a full 600ms. */
-const DWELL_MS = 600;
-/** The three cards swap one after another, 200ms apart. */
-const STAGGER_MS = 200;
+/** Each card holds its NFT for a full 1000ms. */
+const DWELL_MS = 1000;
+/** The three cards swap one after another, ~333ms apart. */
+const STAGGER_MS = Math.round(DWELL_MS / 3);
 const SLOT_OFFSETS = [0, 5, 11];
 
 const TIER_COLOR: Record<string, string> = {
@@ -26,7 +26,7 @@ function pad(id: number) {
 
 /**
  * Three fanned NFT cards that shuffle through all showcase PFPs.
- * Each card shows every NFT fully for ~600ms; the cards swap in turn every ~200ms.
+ * Each card shows every NFT fully for ~1000ms; the cards swap in turn every ~333ms.
  * Slot steps differ by at most 1, and the offsets (0, 5, 11) keep all three distinct.
  */
 export function NftShuffleTrio() {
