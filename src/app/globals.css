@@ -436,3 +436,34 @@ html {
     transform: none;
   }
 }
+
+/* Hero mascot video: feather all four edges to full transparency so the clip
+   dissolves into the page background with no rectangular seam.
+   closest-side puts the 100% stop exactly on the nearest edges; the bottom
+   fade starts earlier because the clip's floor is a bright purple (~#a555ba). */
+.hero-video-blend {
+  --hero-feather-radial: radial-gradient(
+    circle closest-side at 50% 46%,
+    #000 0%,
+    #000 46%,
+    rgba(0, 0, 0, 0.82) 62%,
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0.12) 92%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  --hero-feather-bottom: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.7) 76%,
+    rgba(0, 0, 0, 0.28) 88%,
+    rgba(0, 0, 0, 0) 97%
+  );
+  -webkit-mask-image: var(--hero-feather-radial), var(--hero-feather-bottom);
+  mask-image: var(--hero-feather-radial), var(--hero-feather-bottom);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: transparent;
+}
