@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, Sparkles } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { MINT_CHAIN } from "@/lib/contracts";
 import { WalletHeader } from "@/components/WalletHeader";
 import { LookupWorkspace } from "@/components/LookupWorkspace";
@@ -104,36 +104,33 @@ export default function UnityHomePage() {
       />
 
       {/* Hero */}
-      <section className="mx-auto max-w-7xl px-4 pb-6 pt-14 text-center sm:px-6 lg:px-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#7132F5]/40 bg-[#7132F5]/12 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-[#D4BFFF]">
-          <Sparkles className="h-3.5 w-3.5 text-[#9B6BFF]" />
-          Ink Mainnet Community Hub · 1,111 Supply
-        </div>
+      <section className="mx-auto max-w-[1376px] px-5 pb-2 pt-16 text-center sm:px-8 sm:pt-24">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#aaa1b7]">
+          Ink community · 1,111 supply
+        </p>
 
-        <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
-          One Chain. One Community.{" "}
-          <span className="bg-gradient-to-r from-[#8B5CF6] via-[#C084FC] to-[#7132F5] bg-clip-text text-transparent">
-            Unity.
-          </span>
+        <h1 className="hero-display mx-auto mt-5 max-w-4xl text-[#f5f0ff]">
+          Your Ink stats,{" "}
+          <span className="text-[#c9afff]">onchain.</span>
         </h1>
 
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-          Verify your X Ink contributor rank across 20,373 creators and your live Ink Mainnet onchain footprint. Mint
-          your onchain Stats NFT to unlock the 1,111-supply <strong className="text-white">Unity</strong> collection.
+        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#aaa1b7] sm:text-lg">
+          Enter your X handle and Inkchain wallet to see your contributor rank and live onchain footprint. Mint
+          your Stats NFT to unlock the 1,111-supply <span className="text-[#f5f0ff]">Unity</span> collection.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#lookup"
-            className="ink-glow-btn inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition"
+            className="ink-glow-btn inline-flex items-center gap-2 rounded-[8px] px-5 py-2.5 text-sm font-medium transition"
           >
-            Check My Ink Stats <ArrowDown className="h-4 w-4" />
+            Check my Ink stats <ArrowDown className="h-4 w-4" />
           </a>
           <a
             href="#leaderboard"
-            className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-zinc-200 transition hover:border-[#7132F5]/60 hover:text-white"
+            className="rounded-[8px] border border-[#2e2938] bg-[#141219] px-5 py-2.5 text-sm font-medium text-[#f5f0ff] transition hover:bg-[#211b2c]"
           >
-            Explore Leaderboard
+            Explore leaderboard
           </a>
         </div>
       </section>
@@ -150,8 +147,8 @@ export default function UnityHomePage() {
 
       <ManifestoSection />
 
-      <footer className="border-t border-white/10 py-8 text-center font-mono text-xs text-zinc-500">
-        UNITY // BUILT FOR THE INK COMMUNITY ON INK MAINNET (CHAIN ID 57073)
+      <footer className="border-t border-[#2e2938] py-10 text-center font-mono text-[11px] tracking-wide text-[#aaa1b7]">
+        Unity · Built for the Ink community on Ink Mainnet (chain ID 57073)
       </footer>
     </div>
   );

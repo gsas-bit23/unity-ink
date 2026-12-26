@@ -1,38 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #07060d;
-  --bg-panel: #0e0b19;
-  --ink-purple: #7132f5;
-  --ink-violet: #9b6bff;
-  --border-subtle: rgba(113, 50, 245, 0.24);
+  --bg: #0c0b10;
+  --surface: #141219;
+  --raised: #1d1925;
+  --hover: #211b2c;
+  --line: #2e2938;
+  --hairline: rgba(245, 240, 255, 0.13);
+  --text: #f5f0ff;
+  --muted: #aaa1b7;
+  --lilac: #c9afff;
+  --lilac-hover: #dfcfff;
+  --ink-on-lilac: #180e2d;
+  --violet: #9467fe;
+  --violet-soft: #c5abff;
+  --selected: #231b32;
+  --selected-border: #8e73b9;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-obsidian);
-  color: #f4f4f5;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background:
-    radial-gradient(900px 500px at 12% -5%, rgba(113, 50, 245, 0.22), transparent 60%),
-    radial-gradient(700px 420px at 88% 5%, rgba(155, 107, 255, 0.14), transparent 60%),
-    #07060d;
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: #c9afff;
+  color: #180e2d;
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 .ink-card {
-  background: linear-gradient(180deg, rgba(19, 15, 34, 0.92) 0%, rgba(11, 9, 20, 0.96) 100%);
-  border: 1px solid rgba(113, 50, 245, 0.24);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 20px 50px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(245, 240, 255, 0.03) inset;
 }
 
 .ink-glow-btn {
-  background: linear-gradient(90deg, #7132f5 0%, #9b6bff 100%);
-  box-shadow: 0 8px 28px rgba(113, 50, 245, 0.35);
+  background: var(--lilac);
+  color: var(--ink-on-lilac);
+  box-shadow: none;
 }
 
 .ink-glow-btn:hover {
-  filter: brightness(1.08);
+  background: var(--lilac-hover);
+  filter: none;
+}
+
+.hero-display {
+  font-size: clamp(34px, 4.2vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+
+.art-frame {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: 10px;
+  box-shadow: 0 18px 40px #09031552;
+}
+
+.art-frame::before {
+  content: "";
+  position: absolute;
+  inset: 18% 12% auto;
+  height: 55%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(148, 103, 254, 0.28), transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.art-frame img {
+  position: relative;
+  z-index: 1;
 }

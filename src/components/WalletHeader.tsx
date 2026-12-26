@@ -26,66 +26,66 @@ export function WalletHeader({
   const isInk = chainId === MINT_CHAIN.id;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#7132F5]/20 bg-[#07060d]/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <a href="#top" className="flex items-center gap-3 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#7132F5] to-[#9B6BFF] shadow-lg shadow-[#7132F5]/30">
-            <span className="font-mono text-sm font-bold text-white">U</span>
+    <header className="sticky top-0 z-40 border-b border-[#2e2938] bg-[#0c0b10]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[65px] max-w-[1376px] items-center justify-between px-5 sm:px-8">
+        <a href="#top" className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#2e2938] bg-[#1d1925]">
+            <span className="text-sm font-medium text-[#c9afff]">U</span>
           </div>
-          <div>
+          <div className="leading-tight">
             <div className="flex items-center gap-2">
-              <span className="text-lg font-bold tracking-wider text-white">UNITY</span>
-              <span className="rounded-full border border-[#7132F5]/40 bg-[#7132F5]/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#C4A6FF]">
+              <span className="text-[15px] font-medium tracking-[-0.02em] text-[#f5f0ff]">Unity</span>
+              <span className="rounded-[6px] border border-[#2e2938] px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-[#aaa1b7]">
                 1,111
               </span>
             </div>
-            <p className="font-mono text-[10px] tracking-widest text-zinc-400">{IS_SEPOLIA_MINT ? "MINT: INK SEPOLIA // 763373" : "INK MAINNET // 57073"}</p>
+            <p className="font-mono text-[10px] tracking-wide text-[#aaa1b7]">
+              {IS_SEPOLIA_MINT ? "Ink Sepolia · 763373" : "Ink Mainnet · 57073"}
+            </p>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-7 text-sm text-zinc-300 md:flex">
-          <a href="#lookup" className="transition hover:text-white">
+        <nav className="hidden items-center gap-7 text-[14px] text-[#aaa1b7] md:flex">
+          <a href="#lookup" className="transition hover:text-[#f5f0ff]">
             Stats &amp; Mint
           </a>
-          <a href="#leaderboard" className="transition hover:text-white">
+          <a href="#leaderboard" className="transition hover:text-[#f5f0ff]">
             Leaderboard
           </a>
-          <a href="#manifesto" className="transition hover:text-white">
+          <a href="#manifesto" className="transition hover:text-[#f5f0ff]">
             Manifesto
           </a>
           <a
             href={INK_MAINNET.blockExplorerUrls[0]}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-zinc-400 transition hover:text-[#9B6BFF]"
+            className="inline-flex items-center gap-1 transition hover:text-[#c5abff]"
           >
             Explorer <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {connectedAddress && !isInk && (
             <button
               onClick={onSwitchInk}
-              className="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-2 font-mono text-xs font-medium text-amber-200 transition hover:bg-amber-500/25"
+              className="rounded-[8px] border border-[#8e73b9] bg-[#231b32] px-3 py-2 text-xs font-medium text-[#f5f0ff] transition hover:bg-[#211b2c]"
             >
               {IS_SEPOLIA_MINT ? "Switch to Ink Sepolia" : "Switch to Ink"}
             </button>
           )}
 
           {connectedAddress ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[#7132F5]/40 bg-[#140E26] px-3.5 py-2">
-              <span
-                className={`h-2 w-2 rounded-full ${isInk ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-amber-400"}`}
-              />
-              <span className="font-mono text-xs font-medium text-zinc-100">{shortAddr(connectedAddress)}</span>
-              {isInk && <ShieldCheck className="h-3.5 w-3.5 text-[#9B6BFF]" />}
+            <div className="flex items-center gap-2 rounded-[8px] border border-[#2e2938] bg-[#141219] px-3 py-2">
+              <span className={`h-1.5 w-1.5 rounded-full ${isInk ? "bg-[#c9afff]" : "bg-amber-300"}`} />
+              <span className="font-mono text-xs text-[#f5f0ff]">{shortAddr(connectedAddress)}</span>
+              {isInk && <ShieldCheck className="h-3.5 w-3.5 text-[#c5abff]" />}
             </div>
           ) : (
             <button
               onClick={onConnect}
               disabled={connecting}
-              className="ink-glow-btn inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
+              className="ink-glow-btn inline-flex items-center gap-2 rounded-[8px] px-3.5 py-2 text-sm font-medium transition disabled:opacity-60"
             >
               <Wallet className="h-4 w-4" />
               {connecting ? "Connecting..." : "Connect Wallet"}

@@ -341,16 +341,16 @@ export function LookupWorkspace({
   }
 
   return (
-    <section id="lookup" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Lookup Bar */}
-      <div className="ink-card rounded-3xl p-6 sm:p-8">
+    <section id="lookup" className="mx-auto max-w-[1376px] px-5 pb-8 pt-10 sm:px-8">
+      {/* Lookup Bar — hero search */}
+      <div className="ink-card rounded-[20px] p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#9B6BFF]">
-              Member Identity Lookup
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
+              Member identity lookup
             </span>
-            <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-              Check Your X Ink Rank &amp; Live Inkchain Stats
+            <h2 className="mt-2 text-2xl font-medium tracking-[-0.03em] text-[#f5f0ff] sm:text-[28px]">
+              Check your X Ink rank &amp; live Inkchain stats
             </h2>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -362,7 +362,7 @@ export function LookupWorkspace({
                   setXHandle(h);
                   void runLookup(h, walletAddr);
                 }}
-                className="rounded-lg border border-[#7132F5]/30 bg-[#140E26] px-2.5 py-1 font-mono text-xs text-zinc-300 transition hover:border-[#9B6BFF] hover:text-white"
+                className="rounded-[6px] border border-[#2e2938] bg-[#1d1925] px-2.5 py-1 font-mono text-xs text-[#aaa1b7] transition hover:border-[#8e73b9] hover:bg-[#211b2c] hover:text-[#f5f0ff]"
               >
                 @{h}
               </button>
@@ -375,31 +375,29 @@ export function LookupWorkspace({
             e.preventDefault();
             void runLookup(xHandle, walletAddr);
           }}
-          className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12"
+          className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-12"
         >
           <div className="md:col-span-4">
-            <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-zinc-400">
-              X Handle
-            </label>
+            <label className="mb-1.5 block text-xs text-[#aaa1b7]">X handle</label>
             <input
               type="text"
               value={xHandle}
               onChange={(e) => setXHandle(e.target.value)}
               placeholder="@Ryven2o"
-              className="w-full rounded-xl border border-[#7132F5]/30 bg-[#08070F] px-4 py-3 font-mono text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#9B6BFF]"
+              className="w-full rounded-[8px] border border-[#2e2938] bg-[#0c0b10] px-4 py-3 font-mono text-sm text-[#f5f0ff] placeholder-[#aaa1b7]/70 outline-none transition focus:border-[#8e73b9]"
             />
           </div>
 
           <div className="md:col-span-6">
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-                Inkchain Wallet Address (Mainnet 57073)
+              <label className="text-xs text-[#aaa1b7]">
+                Inkchain wallet address (Mainnet 57073)
               </label>
               {connectedAddress && (
                 <button
                   type="button"
                   onClick={() => setWalletAddr(connectedAddress)}
-                  className="font-mono text-[11px] text-[#9B6BFF] hover:underline"
+                  className="text-[11px] text-[#c5abff] hover:underline"
                 >
                   Use connected
                 </button>
@@ -410,7 +408,7 @@ export function LookupWorkspace({
               value={walletAddr}
               onChange={(e) => setWalletAddr(e.target.value)}
               placeholder="0x..."
-              className="w-full rounded-xl border border-[#7132F5]/30 bg-[#08070F] px-4 py-3 font-mono text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#9B6BFF]"
+              className="w-full rounded-[8px] border border-[#2e2938] bg-[#0c0b10] px-4 py-3 font-mono text-sm text-[#f5f0ff] placeholder-[#aaa1b7]/70 outline-none transition focus:border-[#8e73b9]"
             />
           </div>
 
@@ -418,7 +416,7 @@ export function LookupWorkspace({
             <button
               type="submit"
               disabled={loading}
-              className="ink-glow-btn flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition disabled:opacity-60"
+              className="ink-glow-btn flex w-full items-center justify-center gap-2 rounded-[8px] px-5 py-3 text-sm font-medium transition disabled:opacity-60"
             >
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
               {loading ? "Loading" : "Analyze"}
@@ -427,7 +425,7 @@ export function LookupWorkspace({
         </form>
 
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <div className="mt-4 flex items-center gap-2 rounded-[8px] border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </div>
@@ -436,58 +434,57 @@ export function LookupWorkspace({
 
       {/* Unified Score Banner */}
       {(xStats || onchainStats) && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left 7 cols: Unified Power + X Stats + Onchain Stats */}
-          <div className="space-y-6 lg:col-span-7">
+          <div className="space-y-5 lg:col-span-7">
             {/* Unity Power Banner */}
-            <div className="ink-card relative overflow-hidden rounded-3xl p-6">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#7132F5]/20 blur-3xl" />
+            <div className="ink-card relative overflow-hidden rounded-[20px] p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#9B6BFF]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
                     Combined Unity Power Score
                   </p>
-                  <div className="mt-1 flex items-baseline gap-3">
-                    <span className="text-5xl font-bold tracking-tight text-white">{unityPowerScore}</span>
-                    <span className="font-mono text-sm text-zinc-400">/ 1,000</span>
-                    <span className="rounded-full bg-gradient-to-r from-[#7132F5] to-[#9B6BFF] px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                  <div className="mt-2 flex items-baseline gap-3">
+                    <span className="text-5xl font-medium tracking-[-0.04em] text-[#f5f0ff]">{unityPowerScore}</span>
+                    <span className="font-mono text-sm text-[#aaa1b7]">/ 1,000</span>
+                    <span className="rounded-[6px] border border-[#8e73b9] bg-[#231b32] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#c9afff]">
                       {unityTier}
                     </span>
                   </div>
                 </div>
                 <div className="flex gap-3 font-mono text-xs">
-                  <div className="rounded-xl border border-white/10 bg-[#090712] px-3.5 py-2.5">
-                    <div className="text-zinc-400">X Score</div>
-                    <div className="mt-0.5 text-base font-semibold text-white">
-                      {xStats?.xNormalizedScore ?? 0} <span className="text-zinc-500">/ 500</span>
+                  <div className="rounded-[12px] border border-[#2e2938] bg-[#1d1925] px-3.5 py-2.5">
+                    <div className="text-[#aaa1b7]">X Score</div>
+                    <div className="mt-0.5 text-base font-medium text-[#f5f0ff]">
+                      {xStats?.xNormalizedScore ?? 0} <span className="text-[#aaa1b7]">/ 500</span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-[#090712] px-3.5 py-2.5">
-                    <div className="text-zinc-400">Onchain</div>
-                    <div className="mt-0.5 text-base font-semibold text-white">
-                      {onchainStats?.onchainScore ?? 0} <span className="text-zinc-500">/ 500</span>
+                  <div className="rounded-[12px] border border-[#2e2938] bg-[#1d1925] px-3.5 py-2.5">
+                    <div className="text-[#aaa1b7]">Onchain</div>
+                    <div className="mt-0.5 text-base font-medium text-[#f5f0ff]">
+                      {onchainStats?.onchainScore ?? 0} <span className="text-[#aaa1b7]">/ 500</span>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#1d1925]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#7132F5] to-[#C084FC] transition-all duration-500"
+                  className="h-full rounded-full bg-[#c9afff] transition-all duration-500"
                   style={{ width: `${Math.max(3, (unityPowerScore / 1000) * 100)}%` }}
                 />
               </div>
             </div>
 
             {/* X Ink Stats */}
-            <div className="ink-card rounded-3xl p-6">
+            <div className="ink-card rounded-[20px] p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <Trophy className="h-5 w-5 text-[#9B6BFF]" />
-                  <h3 className="text-lg font-bold text-white">
+                  <Trophy className="h-5 w-5 text-[#c5abff]" />
+                  <h3 className="text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">
                     X Ink Contributor Stats {xStats?.handle ? `(@${xStats.handle})` : ""}
                   </h3>
                 </div>
-                <span className="font-mono text-[11px] text-zinc-400">
+                <span className="font-mono text-[11px] text-[#aaa1b7]">
                   Proof of Ink · 20,373 creators
                 </span>
               </div>
@@ -519,41 +516,41 @@ export function LookupWorkspace({
                     />
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/5 bg-[#090712] px-4 py-3 text-xs">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#2e2938] bg-[#1d1925] px-4 py-3 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono uppercase tracking-wider text-zinc-400">Ecosystem Posts:</span>
+                      <span className="font-mono uppercase tracking-wider text-[#aaa1b7]">Ecosystem Posts:</span>
                       {Object.entries(xStats.global?.projectPostCounts || {}).map(([proj, cnt]) => (
                         <span
                           key={proj}
-                          className="rounded-lg border border-[#7132F5]/30 bg-[#7132F5]/10 px-2.5 py-1 font-mono text-zinc-200"
+                          className="rounded-[6px] border border-[#2e2938] bg-[#141219] px-2.5 py-1 font-mono text-[#aaa1b7]"
                         >
-                          {proj}: <strong className="text-white">{cnt}</strong>
+                          {proj}: <strong className="font-medium text-[#f5f0ff]">{cnt}</strong>
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-zinc-400">
-                      First post: <strong className="text-zinc-200">{xStats.global?.firstPost || "—"}</strong>
+                    <span className="font-mono text-[#aaa1b7]">
+                      First post: <strong className="font-medium text-[#f5f0ff]">{xStats.global?.firstPost || "—"}</strong>
                     </span>
                   </div>
                 </>
               ) : (
-                <div className="mt-4 rounded-2xl border border-white/10 bg-[#090712] p-4 text-sm text-zinc-400">
-                  Handle <span className="font-mono text-zinc-200">@{xStats?.query || xHandle}</span> is currently{" "}
-                  <strong className="text-white">Unranked (0 Ink Score)</strong> on Proof of Ink. You can still mint
+                <div className="mt-4 rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-4 text-sm text-[#aaa1b7]">
+                  Handle <span className="font-mono text-[#f5f0ff]">@{xStats?.query || xHandle}</span> is currently{" "}
+                  <strong className="font-medium text-[#f5f0ff]">Unranked (0 Ink Score)</strong> on Proof of Ink. You can still mint
                   your Ink Unity Stats NFT using your live onchain Inkchain stats.
                 </div>
               )}
             </div>
 
             {/* Onchain Inkchain Stats */}
-            <div className="ink-card rounded-3xl p-6">
+            <div className="ink-card rounded-[20px] p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <Activity className="h-5 w-5 text-[#9B6BFF]" />
-                  <h3 className="text-lg font-bold text-white">Live Onchain Inkchain Stats</h3>
+                  <Activity className="h-5 w-5 text-[#c5abff]" />
+                  <h3 className="text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">Live Onchain Inkchain Stats</h3>
                 </div>
                 {onchainStats && (
-                  <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+                  <span className="rounded-[6px] border border-[#2e2938] bg-[#1d1925] px-2.5 py-0.5 font-mono text-[11px] text-[#c5abff]">
                     {onchainStats.onchainTier} · {onchainStats.rankBracket}
                   </span>
                 )}
@@ -586,48 +583,48 @@ export function LookupWorkspace({
                     />
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl border border-white/5 bg-[#090712] p-3.5 font-mono text-xs sm:grid-cols-4">
+                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-3.5 font-mono text-xs sm:grid-cols-4">
                     <div>
-                      <span className="text-zinc-500">Tx Pts:</span>{" "}
-                      <span className="text-zinc-200">{onchainStats.scoreBreakdown.txPoints}/240</span>
+                      <span className="text-[#aaa1b7]">Tx Pts:</span>{" "}
+                      <span className="text-[#f5f0ff]">{onchainStats.scoreBreakdown.txPoints}/240</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500">Balance Pts:</span>{" "}
-                      <span className="text-zinc-200">{onchainStats.scoreBreakdown.balancePoints}/100</span>
+                      <span className="text-[#aaa1b7]">Balance Pts:</span>{" "}
+                      <span className="text-[#f5f0ff]">{onchainStats.scoreBreakdown.balancePoints}/100</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500">Age Pts:</span>{" "}
-                      <span className="text-zinc-200">{onchainStats.scoreBreakdown.agePoints}/100</span>
+                      <span className="text-[#aaa1b7]">Age Pts:</span>{" "}
+                      <span className="text-[#f5f0ff]">{onchainStats.scoreBreakdown.agePoints}/100</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500">30d Momentum:</span>{" "}
-                      <span className="text-zinc-200">{onchainStats.scoreBreakdown.momentumPoints}/60</span>
+                      <span className="text-[#aaa1b7]">30d Momentum:</span>{" "}
+                      <span className="text-[#f5f0ff]">{onchainStats.scoreBreakdown.momentumPoints}/60</span>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#aaa1b7]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span>Core tokens held:</span>
                       {onchainStats.coreTokens.length > 0 ? (
                         onchainStats.coreTokens.map((t) => (
                           <span
                             key={t.symbol}
-                            className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-zinc-200"
+                            className="rounded-[6px] border border-[#2e2938] bg-[#1d1925] px-2 py-0.5 font-mono text-[#f5f0ff]"
                           >
                             {t.balance} {t.symbol}
                           </span>
                         ))
                       ) : (
-                        <span className="font-mono text-zinc-500">0 core ERC-20s detected</span>
+                        <span className="font-mono text-[#aaa1b7]">0 core ERC-20s detected</span>
                       )}
                     </div>
-                    <span className="font-mono text-[11px] text-zinc-500">
+                    <span className="font-mono text-[11px] text-[#aaa1b7]">
                       Sources: {onchainStats.dataSources.join(" + ")} · Block #{onchainStats.latestBlock.toLocaleString()}
                     </span>
                   </div>
                 </>
               ) : (
-                <div className="mt-4 rounded-2xl border border-white/10 bg-[#090712] p-4 text-sm text-zinc-400">
+                <div className="mt-4 rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-4 text-sm text-[#aaa1b7]">
                   Enter an Inkchain wallet address above to pull live onchain stats from Ink Mainnet.
                 </div>
               )}
@@ -635,30 +632,30 @@ export function LookupWorkspace({
           </div>
 
           {/* Right 5 cols: Dual Onchain NFT Preview & Mint Hub */}
-          <div className="space-y-6 lg:col-span-5">
-            <div className="ink-card rounded-3xl p-6">
-              <div className="flex items-center justify-between">
+          <div className="space-y-5 lg:col-span-5">
+            <div className="ink-card rounded-[20px] p-6">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9B6BFF]">
-                    Two-Step Onchain Mint
+                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
+                    Two-step onchain mint
                   </span>
-                  <h3 className="mt-0.5 text-xl font-bold text-white">Stats Pass → Unity 1,111</h3>
+                  <h3 className="mt-1 text-xl font-medium tracking-[-0.02em] text-[#f5f0ff]">Stats Pass → Unity 1,111</h3>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                 {IS_SEPOLIA_MINT && (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+                  <span className="rounded-[6px] border border-[#8e73b9] bg-[#231b32] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#c9afff]">
                     Ink Sepolia Testnet
                   </span>
                 )}
-                <span className="rounded-full border border-[#7132F5]/40 bg-[#7132F5]/15 px-3 py-1 font-mono text-xs text-[#D4BFFF]">
+                <span className="rounded-[6px] border border-[#2e2938] px-2.5 py-1 font-mono text-xs text-[#aaa1b7]">
                   {contractsDeployed ? `${unityTotalMinted} / 1,111` : simUnityMinted ? "1 / 1,111 (Sim)" : "0 / 1,111"}
                 </span>
               </div>
               </div>
 
               {!contractsDeployed && (
-                <div className="mt-4 rounded-2xl border border-[#7132F5]/35 bg-[#7132F5]/10 px-4 py-3 text-xs text-[#E2D4FF]">
-                  <strong className="font-semibold text-white">Ready for {MINT_CHAIN_LABEL} Deployment:</strong> Contracts are
+                <div className="mt-4 rounded-[12px] border border-[#2e2938] bg-[#1d1925] px-4 py-3 text-xs text-[#aaa1b7]">
+                  <strong className="font-medium text-[#f5f0ff]">Ready for {MINT_CHAIN_LABEL} Deployment:</strong> Contracts are
                   compiled &amp; verified locally. Use the buttons below to test the interactive mint flow &amp; live
                   onchain SVG output before mainnet deploy.
                 </div>
@@ -666,32 +663,32 @@ export function LookupWorkspace({
 
               {/* Live SVG Previews */}
               <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-[#08070F] p-2.5">
-                  <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                <div className="art-frame">
+                  <div className="relative z-10 mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#aaa1b7]">
                     <span>1. Stats NFT</span>
                     {effectiveHasStats ? (
-                      <span className="text-emerald-400">Minted</span>
+                      <span className="text-[#c9afff]">Minted</span>
                     ) : (
-                      <span className="text-[#9B6BFF]">Preview</span>
+                      <span className="text-[#c5abff]">Preview</span>
                     )}
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={statsSvgDataUri}
                     alt="Ink Unity Stats NFT Onchain Preview"
-                    className="w-full rounded-xl border border-[#7132F5]/25"
+                    className="w-full rounded-[8px] border border-[rgba(245,240,255,0.13)]"
                   />
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#08070F] p-2.5">
-                  <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                <div className="art-frame">
+                  <div className="relative z-10 mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#aaa1b7]">
                     <span>2. Unity NFT</span>
                     {effectiveHasUnity ? (
-                      <span className="text-emerald-400">Minted</span>
+                      <span className="text-[#c9afff]">Minted</span>
                     ) : effectiveHasStats ? (
-                      <span className="text-emerald-300">Unlocked</span>
+                      <span className="text-[#c5abff]">Unlocked</span>
                     ) : (
-                      <span className="text-zinc-500">Locked</span>
+                      <span className="text-[#aaa1b7]">Locked</span>
                     )}
                   </div>
                   <div className="relative">
@@ -699,14 +696,14 @@ export function LookupWorkspace({
                     <img
                       src={unitySvgDataUri}
                       alt="Unity 1,111 NFT Onchain Preview"
-                      className={`w-full rounded-xl border border-[#7132F5]/25 transition ${
+                      className={`w-full rounded-[8px] border border-[rgba(245,240,255,0.13)] transition ${
                         effectiveHasStats ? "opacity-100" : "opacity-55 grayscale-[35%]"
                       }`}
                     />
                     {!effectiveHasStats && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/35">
-                        <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0914]/90 px-3 py-1 font-mono text-[10px] text-zinc-200">
-                          <Lock className="h-3 w-3 text-[#9B6BFF]" /> Stats NFT Required
+                      <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[8px] bg-[#0c0b10]/45">
+                        <div className="flex items-center gap-1.5 rounded-[6px] border border-[#2e2938] bg-[#141219] px-2.5 py-1 font-mono text-[10px] text-[#f5f0ff]">
+                          <Lock className="h-3 w-3 text-[#c5abff]" /> Stats NFT Required
                         </div>
                       </div>
                     )}
@@ -720,7 +717,7 @@ export function LookupWorkspace({
                   type="button"
                   onClick={handleMintStats}
                   disabled={mintingStep !== null}
-                  className="ink-glow-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white transition disabled:opacity-60"
+                  className="ink-glow-btn flex w-full items-center justify-center gap-2 rounded-[8px] px-4 py-3 text-sm font-medium transition disabled:opacity-60"
                 >
                   {mintingStep === "stats" ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
@@ -742,12 +739,12 @@ export function LookupWorkspace({
                   type="button"
                   onClick={handleMintUnity}
                   disabled={mintingStep !== null || !effectiveHasStats || effectiveHasUnity}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
+                  className={`flex w-full items-center justify-center gap-2 rounded-[8px] border px-4 py-3 text-sm font-medium transition ${
                     effectiveHasUnity
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                      ? "border-[#8e73b9] bg-[#231b32] text-[#c9afff]"
                       : effectiveHasStats
-                        ? "border-[#9B6BFF]/60 bg-[#1B1236] text-white hover:bg-[#25184B]"
-                        : "cursor-not-allowed border-white/10 bg-white/5 text-zinc-500"
+                        ? "border-[#8e73b9] bg-[#231b32] text-[#f5f0ff] hover:bg-[#211b2c]"
+                        : "cursor-not-allowed border-[#2e2938] bg-[#141219] text-[#aaa1b7]"
                   }`}
                 >
                   {mintingStep === "unity" ? (
@@ -755,7 +752,7 @@ export function LookupWorkspace({
                   ) : effectiveHasUnity ? (
                     <CheckCircle2 className="h-4 w-4" />
                   ) : effectiveHasStats ? (
-                    <Unlock className="h-4 w-4 text-[#9B6BFF]" />
+                    <Unlock className="h-4 w-4 text-[#c5abff]" />
                   ) : (
                     <Lock className="h-4 w-4" />
                   )}
@@ -768,14 +765,14 @@ export function LookupWorkspace({
               </div>
 
               {txStatus && (
-                <div className="mt-4 rounded-xl border border-[#7132F5]/30 bg-[#0A0814] p-3 text-xs text-zinc-200">
+                <div className="mt-4 rounded-[8px] border border-[#2e2938] bg-[#1d1925] p-3 text-xs text-[#f5f0ff]">
                   <div>{txStatus}</div>
                   {txHash && (
                     <a
                       href={`${MINT_CHAIN.blockExplorerUrls[0]}/tx/${txHash}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 font-mono text-[#9B6BFF] hover:underline"
+                      className="mt-1 inline-flex items-center gap-1 font-mono text-[#c5abff] hover:underline"
                     >
                       View on {MINT_CHAIN.name} Explorer <ExternalLink className="h-3 w-3" />
                     </a>
@@ -783,18 +780,18 @@ export function LookupWorkspace({
                 </div>
               )}
 
-              <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center font-mono text-[11px]">
+              <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#2e2938] pt-4 text-center font-mono text-[11px]">
                 <div>
-                  <div className="text-zinc-500">SUPPLY</div>
-                  <div className="mt-0.5 font-semibold text-white">1,111</div>
+                  <div className="text-[#aaa1b7]">SUPPLY</div>
+                  <div className="mt-0.5 font-medium text-[#f5f0ff]">1,111</div>
                 </div>
                 <div>
-                  <div className="text-zinc-500">ARTWORK</div>
-                  <div className="mt-0.5 font-semibold text-white">100% Onchain</div>
+                  <div className="text-[#aaa1b7]">ARTWORK</div>
+                  <div className="mt-0.5 font-medium text-[#f5f0ff]">100% Onchain</div>
                 </div>
                 <div>
-                  <div className="text-zinc-500">GATE</div>
-                  <div className="mt-0.5 font-semibold text-[#9B6BFF] flex items-center justify-center gap-1">
+                  <div className="text-[#aaa1b7]">GATE</div>
+                  <div className="mt-0.5 flex items-center justify-center gap-1 font-medium text-[#c5abff]">
                     <Layers className="h-3 w-3" /> Stats NFT
                   </div>
                 </div>
@@ -819,10 +816,10 @@ function StatTile({
   accent?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-[#090712] p-3.5">
-      <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">{label}</div>
-      <div className={`mt-1 text-xl font-bold ${accent ? "text-[#C4A6FF]" : "text-white"}`}>{value}</div>
-      <div className="mt-0.5 font-mono text-[11px] text-zinc-500">{sub}</div>
+    <div className="rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-3.5">
+      <div className="font-mono text-[10px] uppercase tracking-wider text-[#aaa1b7]">{label}</div>
+      <div className={`mt-1 text-xl font-medium tracking-[-0.02em] ${accent ? "text-[#c5abff]" : "text-[#f5f0ff]"}`}>{value}</div>
+      <div className="mt-0.5 font-mono text-[11px] text-[#aaa1b7]">{sub}</div>
     </div>
   );
 }
