@@ -757,6 +757,7 @@ export function LookupWorkspace({
                           ? "Ink Unity Stats NFT Onchain Artwork"
                           : "Unity 1,111 Collection Onchain Artwork"
                       }
+                      style={{ colorScheme: "only dark" }}
                       className={`block h-auto w-full rounded-[8px] transition duration-300 ${
                         artworkTab === "unity" && !effectiveHasStats ? "opacity-65 grayscale-[25%]" : "opacity-100"
                       }`}
@@ -787,7 +788,7 @@ export function LookupWorkspace({
                 <div>
                   <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Gate</div>
                   <div className="mt-0.5 flex items-center justify-center gap-1 text-[#c9afff]">
-                    <Layers className="h-3 w-3" /> Stats Pass
+                    <Layers className="h-3 w-3" /> Phase 2 FCFS
                   </div>
                 </div>
               </div>

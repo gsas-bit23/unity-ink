@@ -196,7 +196,7 @@ contract UnityStatsNFT is ERC721, Ownable {
         string memory rankInk = s.xInkRank > 0 ? string.concat("#", uint256(s.xInkRank).toString()) : "UNRANKED";
 
         string memory header = string.concat(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760" style="color-scheme:only dark;background-color:#0B0914"><style>:root,svg{color-scheme:only dark}</style>',
             '<defs>',
             '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">',
             '<stop offset="0%" stop-color="#0B0914"/><stop offset="55%" stop-color="#140D29"/><stop offset="100%" stop-color="#08070E"/>',
@@ -205,7 +205,7 @@ contract UnityStatsNFT is ERC721, Ownable {
             '<stop offset="0%" stop-color="#7132F5"/><stop offset="100%" stop-color="#9B6BFF"/>',
             '</linearGradient>',
             '</defs>',
-            '<rect width="600" height="760" rx="28" fill="url(#bg)"/>',
+            '<rect width="600" height="760" rx="28" fill="#0E0A1C"/><rect width="600" height="760" rx="28" fill="url(#bg)"/>',
             '<rect x="16" y="16" width="568" height="728" rx="22" fill="none" stroke="#7132F5" stroke-opacity="0.45" stroke-width="1.5"/>',
             '<circle cx="510" cy="110" r="140" fill="#7132F5" fill-opacity="0.14"/>',
             '<circle cx="90" cy="650" r="120" fill="#9B6BFF" fill-opacity="0.09"/>'
@@ -213,35 +213,35 @@ contract UnityStatsNFT is ERC721, Ownable {
 
         string memory identity = string.concat(
             '<text x="44" y="68" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" letter-spacing="3">INK MAINNET // UNITY PASS</text>',
-            '<text x="556" y="68" text-anchor="end" fill="#A1A1AA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14">#', tokenId.toString(), '</text>',
-            '<text x="44" y="128" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="36" font-weight="800">@', s.xHandle, '</text>',
+            '<text x="556" y="68" text-anchor="end" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14">#', tokenId.toString(), '</text>',
+            '<text x="44" y="128" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="36" font-weight="800">@', s.xHandle, '</text>',
             '<rect x="44" y="148" width="150" height="32" rx="16" fill="url(#ink)"/>',
-            '<text x="119" y="169" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" letter-spacing="1">', tier, '</text>',
-            '<rect x="44" y="210" width="512" height="128" rx="18" fill="#131022" stroke="#7132F5" stroke-opacity="0.35"/>',
-            '<text x="68" y="246" fill="#A1A1AA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" letter-spacing="2">UNITY POWER SCORE</text>',
-            '<text x="68" y="308" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="56" font-weight="800">', uint256(s.unityPowerScore).toString(), '</text>',
+            '<text x="119" y="169" text-anchor="middle" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" letter-spacing="1">', tier, '</text>',
+            '<rect x="44" y="210" width="512" height="128" rx="18" fill="#17102E" stroke="#2F2357"/>',
+            '<text x="68" y="246" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" letter-spacing="2">UNITY POWER SCORE</text>',
+            '<text x="68" y="308" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="56" font-weight="800">', uint256(s.unityPowerScore).toString(), '</text>',
             '<text x="532" y="304" text-anchor="end" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15">/ 1000</text>'
         );
 
         string memory statsGrid = string.concat(
-            '<rect x="44" y="362" width="246" height="114" rx="16" fill="#110E1D" stroke="#2D234D"/>',
+            '<rect x="44" y="362" width="246" height="114" rx="16" fill="#17102E" stroke="#2F2357"/>',
             '<text x="64" y="394" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">X GLOBAL RANK</text>',
-            '<text x="64" y="446" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="32" font-weight="700">', rankGlobal, '</text>',
-            '<rect x="310" y="362" width="246" height="114" rx="16" fill="#110E1D" stroke="#2D234D"/>',
+            '<text x="64" y="446" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="32" font-weight="700">', rankGlobal, '</text>',
+            '<rect x="310" y="362" width="246" height="114" rx="16" fill="#17102E" stroke="#2F2357"/>',
             '<text x="330" y="394" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">X INK-ONLY RANK</text>',
-            '<text x="330" y="446" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="32" font-weight="700">', rankInk, '</text>',
-            '<rect x="44" y="496" width="246" height="114" rx="16" fill="#110E1D" stroke="#2D234D"/>',
-            '<text x="64" y="528" fill="#A1A1AA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">X INK SCORE</text>',
-            '<text x="64" y="580" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="30" font-weight="700">', uint256(s.xInkScore).toString(), '</text>',
-            '<rect x="310" y="496" width="246" height="114" rx="16" fill="#110E1D" stroke="#2D234D"/>',
-            '<text x="330" y="528" fill="#A1A1AA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">ONCHAIN TXS / SCORE</text>',
-            '<text x="330" y="580" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="700">', uint256(s.onchainTxCount).toString(), ' / ', uint256(s.onchainScore).toString(), '</text>'
+            '<text x="330" y="446" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="32" font-weight="700">', rankInk, '</text>',
+            '<rect x="44" y="496" width="246" height="114" rx="16" fill="#17102E" stroke="#2F2357"/>',
+            '<text x="64" y="528" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">X INK SCORE</text>',
+            '<text x="64" y="580" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="30" font-weight="700">', uint256(s.xInkScore).toString(), '</text>',
+            '<rect x="310" y="496" width="246" height="114" rx="16" fill="#17102E" stroke="#2F2357"/>',
+            '<text x="330" y="528" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">ONCHAIN TXS / SCORE</text>',
+            '<text x="330" y="580" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="700">', uint256(s.onchainTxCount).toString(), ' / ', uint256(s.onchainScore).toString(), '</text>'
         );
 
         string memory footer = string.concat(
             '<line x1="44" y1="654" x2="556" y2="654" stroke="#7132F5" stroke-opacity="0.3"/>',
-            '<text x="44" y="694" fill="#E4E4E7" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">UNITY 1,111 ACCESS VERIFIED</text>',
-            '<text x="556" y="694" text-anchor="end" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">CHAIN 57073</text>',
+            '<text x="44" y="694" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">PHASE 2 FCFS PASS</text>',
+            '<text x="556" y="694" text-anchor="end" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">1 WL / WALLET</text>',
             '</svg>'
         );
 
