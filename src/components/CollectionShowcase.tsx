@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useUnity } from "@/components/UnityProvider";
+import { NftShuffleTrio } from "@/components/NftShuffleTrio";
 
 interface CollectionShowcaseProps {
   variant?: "preview" | "hero";
@@ -17,15 +18,6 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
     effectiveHasUnity,
     simUnityMinted,
   } = useUnity();
-
-  const cards = useMemo(() => {
-    // Real rendered 3D vinyl PFPs (640x640 WebP). Tiers match the token metadata.
-    return [
-      { tokenId: 267, tier: "Builder", label: "Builder · #267", src: "/collection/267.webp" },
-      { tokenId: 817, tier: "Genesis", label: "Genesis · #817", src: "/collection/817.webp" },
-      { tokenId: 3, tier: "Architect", label: "Architect · #003", src: "/collection/3.webp" },
-    ];
-  }, []);
 
   const mintedCount = contractsDeployed
     ? unityTotalMinted
@@ -57,43 +49,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               }}
             />
 
-            <div className="relative flex w-full max-w-[470px] items-center justify-center py-6">
-              {/* Left Card — Builder */}
-              <div className="group relative z-10 -mr-12 w-[126px] -rotate-[10deg] translate-y-4 rounded-3xl border border-[#e8dcff]/[0.18] bg-[#140e2b]/90 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_50px_rgba(7,3,22,0.75)] transition-all duration-300 hover:z-30 hover:-translate-y-2 hover:-rotate-[5deg] hover:border-[#d3b8ff]/55 sm:-mr-16 sm:w-[198px]">
-                <div className="overflow-hidden rounded-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cards[0].src} alt={cards[0].label} className="block h-auto w-full" />
-                </div>
-                <div className="mt-2 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#b4a7d6]">
-                  <span>{cards[0].tier}</span>
-                  <span className="text-[#d3b8ff]">#267</span>
-                </div>
-              </div>
-
-              {/* Center Hero Card — Genesis */}
-              <div className="group relative z-20 w-[152px] -translate-y-2 rounded-3xl border border-[#d3b8ff]/45 bg-[#140e2b]/95 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_28px_72px_rgba(155,109,255,0.34)] transition-all duration-300 hover:-translate-y-5 hover:border-[#d3b8ff]/80 sm:w-[228px]">
-                <div className="overflow-hidden rounded-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cards[1].src} alt={cards[1].label} className="block h-auto w-full" />
-                </div>
-                <div className="mt-2.5 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#e6deff]">
-                  <span>{cards[1].tier}</span>
-                  <span className="text-[#7be8ff]">#817</span>
-                </div>
-              </div>
-
-              {/* Right Card — Architect */}
-              <div className="group relative z-10 -ml-12 w-[126px] rotate-[10deg] translate-y-4 rounded-3xl border border-[#e8dcff]/[0.18] bg-[#140e2b]/90 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_50px_rgba(7,3,22,0.75)] transition-all duration-300 hover:z-30 hover:-translate-y-2 hover:rotate-[5deg] hover:border-[#d3b8ff]/55 sm:-ml-16 sm:w-[198px]">
-                <div className="overflow-hidden rounded-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cards[2].src} alt={cards[2].label} className="block h-auto w-full" />
-                </div>
-                <div className="mt-2 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#b4a7d6]">
-                  <span>{cards[2].tier}</span>
-                  <span className="text-[#f08cff]">#003</span>
-                </div>
-              </div>
-            </div>
+                        <NftShuffleTrio />
           </div>
 
           {/* Right: Editorial Copy + Live Supply Bar + Primary CTA */}
