@@ -44,7 +44,7 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6] text-[#b4a7d6] sm:text-[18px]">
-              Verify your Proof of Ink rank and onchain activity, mint your Stats NFT, and unlock the 1,111 collectible 3D vinyl water-drop collection.
+              Verify your Proof of Ink rank and onchain activity, then check your WL spot for the 1,111 collectible 3D vinyl water-drop collection on Ink Mainnet.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">

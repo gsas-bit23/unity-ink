@@ -14,16 +14,15 @@ import {
 } from "lucide-react";
 import {
   INK_MAINNET,
-  INK_SEPOLIA,
   MINT_CHAIN,
-  STATS_NFT_ADDRESS,
-  UNITY_NFT_ADDRESS,
+  MAINNET_STATS_NFT_ADDRESS,
 } from "@/lib/contracts";
+import { PARTNER_COLLECTIONS } from "@/lib/partnerCollections";
 
 export const metadata: Metadata = {
   title: "Docs — Unity on Ink",
   description:
-    "Learn how Unity works, how Unity Power Score and tiers are calculated, how the 1,111 Collection gate works, and view verified contracts on Ink Sepolia.",
+    "Learn how Unity works, how Unity Power Score and tiers are calculated, how the two-phase 1,111 Collection mint works, and view verified contracts on Ink Mainnet.",
 };
 
 const HOW_IT_WORKS_STEPS = [
@@ -45,8 +44,8 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "03",
-    title: "Unlock the 1,111 Collection",
-    body: "Once your wallet holds a Stats NFT, you are automatically eligible to mint 1 piece from the capped 1,111 Unity Collection.",
+    title: "Check your WL spot",
+    body: "Top 5 Ink NFT holders get a Phase 1 GTD (Priority FCFS) spot, and Unity Stats NFT holders get a Phase 2 FCFS spot. Each wallet gets 1 WL spot, and the 1,111 Collection mints on the OpenSea Studio Drop on Ink Mainnet.",
     href: "/collection",
     cta: "Open 1,111 Collection",
     icon: Layers,
@@ -98,9 +97,9 @@ const COLLECTION_RULES = [
     detail: "Each eligible wallet can mint one Unity Collection NFT.",
   },
   {
-    label: "Access Gate",
-    value: "Stats NFT required",
-    detail: "Only wallets holding a Unity Stats NFT can mint, checked directly onchain.",
+    label: "Mint Venue",
+    value: "OpenSea Studio Drop",
+    detail: "The 1,111 Collection mints on OpenSea Studio on Ink Mainnet, in two allowlist phases.",
   },
 ] as const;
 
@@ -109,13 +108,9 @@ export default function DocsPage() {
   const contracts = [
     {
       name: "UnityStatsNFT",
-      role: "Dynamic onchain Stats NFT pass storing your verified rank, activity, and tier.",
-      address: STATS_NFT_ADDRESS,
-    },
-    {
-      name: "UnityCollection",
-      role: "The 1,111-supply Unity NFT collection, gated to Stats NFT holders (1 per wallet).",
-      address: UNITY_NFT_ADDRESS,
+      role: "Dynamic onchain Stats NFT pass storing your verified rank, activity, and tier. Holding one gives 1 Phase 2 FCFS spot.",
+      address: MAINNET_STATS_NFT_ADDRESS,
+      pending: "Mainnet Stats NFT launching soon",
     },
   ] as const;
 
@@ -133,7 +128,7 @@ export default function DocsPage() {
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[#aaa1b7] sm:text-[16px]">
           A plain-language guide to how Unity works, how your Unity Power Score and tier are earned,
-          and where to verify the contracts on Ink Sepolia.
+          how the two-phase 1,111 Collection mint works on Ink Mainnet, and where to verify the contracts.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -277,14 +272,14 @@ export default function DocsPage() {
       {/* 3. 1,111 Collection & Stats NFT Gate */}
       <section className="mt-14 border-t border-[#f5f0ff]/[0.08] pt-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
-          03 · 1,111 Collection &amp; Stats NFT Gate
+          03 · 1,111 Collection &amp; Two-Phase Mint
         </p>
         <h2 className="mt-2 text-[26px] font-medium tracking-[-0.03em] text-[#fcfaff] sm:text-[32px]">
-          Reserved for verified Unity Stats NFT holders
+          Two phases, 1 WL spot per wallet
         </h2>
         <p className="mt-2 max-w-[660px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-          The Unity Collection is capped at 1,111 pieces and limited to 1 per wallet. To mint, your
-          wallet must hold a Unity Stats NFT—verified automatically onchain when you mint.
+          The Unity Collection is capped at 1,111 pieces and limited to 1 per wallet. It mints on the
+          OpenSea Studio Drop on Ink Mainnet in two phases, and both phases are first come, first served.
         </p>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -300,6 +295,46 @@ export default function DocsPage() {
             </div>
           ))}
         </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="ink-card rounded-[6px] p-5 sm:p-6">
+            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#c5abff]">
+              Phase 1 · GTD (Priority FCFS)
+            </div>
+            <h3 className="mt-2 text-[17px] font-medium text-[#fcfaff]">Top 5 Ink NFT holders</h3>
+            <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
+              If your wallet holds at least 1 NFT from WIRED, QUOTRONS, Templars of the Storm, THINKERS_ or
+              Primordia, it gets 1 WL spot in Phase 1. Holding more than 1 NFT, or holding from several of
+              these collections, still gives 1 WL only.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PARTNER_COLLECTIONS.map((c) => (
+                <a
+                  key={c.key}
+                  href={c.openseaUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-2.5 py-1 text-[12px] text-[#e2dce9] transition hover:border-[#c9afff]/40 hover:text-[#c9afff]"
+                >
+                  {c.name} <ExternalLink className="h-3 w-3 opacity-60" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="ink-card rounded-[6px] p-5 sm:p-6">
+            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#c5abff]">
+              Phase 2 · FCFS
+            </div>
+            <h3 className="mt-2 text-[17px] font-medium text-[#fcfaff]">Unity Stats NFT holders</h3>
+            <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
+              Wallets holding a Unity Stats NFT get 1 FCFS spot in Phase 2, 1 per wallet. Use the WL
+              eligibility checker on the 1,111 Collection page to see which phase your wallet qualifies for.
+            </p>
+            <Link href="/collection" className="ins-link-secondary mt-4 inline-flex items-center gap-1.5 text-[13px]">
+              Check WL eligibility <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* 4. Network & Verified Contracts */}
@@ -308,12 +343,12 @@ export default function DocsPage() {
           04 · Network &amp; Verified Contracts
         </p>
         <h2 className="mt-2 text-[26px] font-medium tracking-[-0.03em] text-[#fcfaff] sm:text-[32px]">
-          Ink Sepolia minting &amp; explorer links
+          Ink Mainnet &amp; explorer links
         </h2>
         <p className="mt-2 max-w-[660px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-          Your wallet stats are always pulled live from Ink Mainnet (Chain {INK_MAINNET.id}), while
-          Stats NFT and 1,111 Collection minting currently run on Ink Sepolia (Chain{" "}
-          {INK_SEPOLIA.id}).
+          Unity runs on Ink Mainnet (Chain {INK_MAINNET.id}). Your wallet stats are read live from Ink
+          Mainnet, the Unity Stats NFT mints on Ink Mainnet, and the 1,111 Collection mints on the
+          OpenSea Studio Drop on Ink Mainnet.
         </p>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -327,8 +362,8 @@ export default function DocsPage() {
             <div className="mt-4 space-y-3 font-mono text-[12px]">
               <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2.5">
                 <div>
-                  <div className="text-[#fcfaff]">Ink Sepolia (Mint Network)</div>
-                  <div className="mt-0.5 text-[11px] text-[#aaa1b7]">Chain ID: {INK_SEPOLIA.id}</div>
+                  <div className="text-[#fcfaff]">Ink Mainnet (Mint Network)</div>
+                  <div className="mt-0.5 text-[11px] text-[#aaa1b7]">Chain ID: {INK_MAINNET.id}</div>
                 </div>
                 <a
                   href={explorerBase}
@@ -384,7 +419,7 @@ export default function DocsPage() {
                         View on Explorer <ExternalLink className="h-3 w-3" />
                       </a>
                     ) : (
-                      <span className="font-mono text-[11px] text-[#aaa1b7]">Pending</span>
+                      <span className="font-mono text-[11px] text-[#aaa1b7]">{contract.pending}</span>
                     )}
                   </div>
                   <p className="mt-1 text-[12px] leading-[1.5] text-[#aaa1b7]">{contract.role}</p>

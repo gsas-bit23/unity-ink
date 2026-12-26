@@ -12,9 +12,9 @@ import { createPublicClient, createWalletClient, custom, http, isAddress } from 
 import {
   MINT_CHAIN,
   MINT_CHAIN_LABEL,
-  STATS_NFT_ADDRESS,
+  MAINNET_STATS_NFT_ADDRESS,
+  MAINNET_UNITY_NFT_ADDRESS,
   UNITY_COLLECTION_ABI,
-  UNITY_NFT_ADDRESS,
   UNITY_STATS_ABI,
 } from "@/lib/contracts";
 
@@ -84,7 +84,9 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
   const [chainId, setChainId] = useState<number | null>(null);
   const [connecting, setConnecting] = useState(false);
 
-  const contractsDeployed = Boolean(STATS_NFT_ADDRESS && UNITY_NFT_ADDRESS);
+  // Stats NFT is live on the mint chain (Ink Mainnet) once its mainnet address is configured.
+  const contractsDeployed = Boolean(MAINNET_STATS_NFT_ADDRESS);
+  const unityCollectionDeployed = Boolean(MAINNET_UNITY_NFT_ADDRESS);
   const [hasStatsNft, setHasStatsNft] = useState(false);
   const [hasUnityNft, setHasUnityNft] = useState(false);
   const [unityTotalMinted, setUnityTotalMinted] = useState<number>(0);
@@ -187,23 +189,30 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
     async (address: string): Promise<WalletGateStatus | null> => {
       if (!contractsDeployed || !isAddress(address)) return null;
       try {
-        const [statsBal, unityMinted] = await Promise.all([
-          inkPublicClient.readContract({
-            address: STATS_NFT_ADDRESS as `0x${string}`,
-            abi: UNITY_STATS_ABI,
-            functionName: "balanceOf",
-            args: [address as `0x${string}`],
-          }),
-          inkPublicClient.readContract({
-            address: UNITY_NFT_ADDRESS as `0x${string}`,
-            abi: UNITY_COLLECTION_ABI,
-            functionName: "hasMinted",
-            args: [address as `0x${string}`],
-          }),
-        ]);
+        const statsBal = await inkPublicClient.readContract({
+          address: MAINNET_STATS_NFT_ADDRESS as `0x${string}`,
+          abi: UNITY_STATS_ABI,
+          functionName: "balanceOf",
+          args: [address as `0x${string}`],
+        });
+        let unityMinted = false;
+        if (unityCollectionDeployed) {
+          try {
+            unityMinted = Boolean(
+              await inkPublicClient.readContract({
+                address: MAINNET_UNITY_NFT_ADDRESS as `0x${string}`,
+                abi: UNITY_COLLECTION_ABI,
+                functionName: "hasMinted",
+                args: [address as `0x${string}`],
+              }),
+            );
+          } catch {
+            unityMinted = false;
+          }
+        }
         return {
           hasStats: statsBal > 0n,
-          hasUnity: Boolean(unityMinted),
+          hasUnity: unityMinted,
         };
       } catch {
         return null;
@@ -215,20 +224,22 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
   const refreshContractState = useCallback(async () => {
     if (!contractsDeployed) return;
     try {
-      const [totalMinted, price] = await Promise.all([
-        inkPublicClient.readContract({
-          address: UNITY_NFT_ADDRESS as `0x${string}`,
-          abi: UNITY_COLLECTION_ABI,
-          functionName: "totalMinted",
-        }),
-        inkPublicClient.readContract({
-          address: UNITY_NFT_ADDRESS as `0x${string}`,
-          abi: UNITY_COLLECTION_ABI,
-          functionName: "mintPrice",
-        }),
-      ]);
-      setUnityTotalMinted(Number(totalMinted));
-      setUnityMintPrice(price);
+      if (unityCollectionDeployed) {
+        const [totalMinted, price] = await Promise.all([
+          inkPublicClient.readContract({
+            address: MAINNET_UNITY_NFT_ADDRESS as `0x${string}`,
+            abi: UNITY_COLLECTION_ABI,
+            functionName: "totalMinted",
+          }),
+          inkPublicClient.readContract({
+            address: MAINNET_UNITY_NFT_ADDRESS as `0x${string}`,
+            abi: UNITY_COLLECTION_ABI,
+            functionName: "mintPrice",
+          }),
+        ]);
+        setUnityTotalMinted(Number(totalMinted));
+        setUnityMintPrice(price);
+      }
 
       if (connectedAddress && isAddress(connectedAddress)) {
         const gate = await readWalletGateStatus(connectedAddress);
@@ -243,7 +254,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore read failures when contracts aren't deployed on current rpc
     }
-  }, [contractsDeployed, connectedAddress, readWalletGateStatus]);
+  }, [contractsDeployed, unityCollectionDeployed, connectedAddress, readWalletGateStatus]);
 
   useEffect(() => {
     void refreshContractState();
@@ -255,18 +266,12 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
   const mintStats = useCallback(
     async (xHandle: string): Promise<MintActionResult> => {
       if (!contractsDeployed) {
-        setMintingStep("stats");
-        await new Promise((r) => setTimeout(r, 650));
-        setSimStatsMinted(true);
-        setMintingStep(null);
         return {
-          ok: true,
-          status:
-            "Preview simulation: Ink Unity Stats NFT minted! Unity 1,111 mint is now unlocked.",
+          ok: false,
+          status: "Mainnet Stats NFT launching soon. Check back here to mint your Unity Stats NFT on Ink Mainnet.",
           hash: null,
         };
       }
-
       if (!connectedAddress) {
         await connectWallet();
         return { ok: false, status: null, hash: null };
@@ -282,7 +287,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
         if (!eth) throw new Error("No browser wallet found");
 
         const nonce = await inkPublicClient.readContract({
-          address: STATS_NFT_ADDRESS as `0x${string}`,
+          address: MAINNET_STATS_NFT_ADDRESS as `0x${string}`,
           abi: UNITY_STATS_ABI,
           functionName: "nonces",
           args: [connectedAddress as `0x${string}`],
@@ -308,7 +313,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
         const hash = await walletClient.writeContract({
           account: connectedAddress as `0x${string}`,
           chain: null,
-          address: STATS_NFT_ADDRESS as `0x${string}`,
+          address: MAINNET_STATS_NFT_ADDRESS as `0x${string}`,
           abi: UNITY_STATS_ABI,
           functionName: fn,
           args: [
@@ -393,7 +398,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
       const hash = await walletClient.writeContract({
         account: connectedAddress as `0x${string}`,
         chain: null,
-        address: UNITY_NFT_ADDRESS as `0x${string}`,
+        address: MAINNET_UNITY_NFT_ADDRESS as `0x${string}`,
         abi: UNITY_COLLECTION_ABI,
         functionName: "mint",
         value: unityMintPrice,

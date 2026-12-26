@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { StatsPageClient } from "@/components/StatsPageClient";
+import { MintPhasesSection } from "@/components/MintPhasesSection";
 
 export const metadata: Metadata = {
   title: "Stats & Mint — Unity on Ink",
@@ -20,8 +21,11 @@ function StatsFallback() {
 
 export default function StatsPage() {
   return (
+    <>
     <Suspense fallback={<StatsFallback />}>
       <StatsPageClient />
     </Suspense>
+    <MintPhasesSection checkerId="stats-wl-checker" />
+    </>
   );
 }

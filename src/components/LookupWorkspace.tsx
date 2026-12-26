@@ -14,6 +14,7 @@ import {
   AlertCircle,
   ExternalLink,
   Layers,
+  ShieldCheck,
   ArrowRight,
 } from "lucide-react";
 import { isAddress } from "viem";
@@ -570,10 +571,10 @@ export function LookupWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#c5abff]">
-                    Two-Step Onchain Mint
+                    Stats NFT · Ink Mainnet
                   </p>
                   <h2 className="mt-1 text-[18px] font-medium tracking-[-0.02em] text-[#fcfaff]">
-                    Mint Stats NFT to unlock Unity 1,111
+                    Mint your Stats NFT for a Phase 2 FCFS spot
                   </h2>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[11px]">
@@ -597,8 +598,8 @@ export function LookupWorkspace({
 
               {!contractsDeployed && (
                 <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2 text-[12px] text-[#aaa1b7]">
-                  <strong className="font-medium text-[#e2dce9]">Preview Mode:</strong> Try the two-step unlock flow
-                  below.
+                  <strong className="font-medium text-[#e2dce9]">Mainnet Stats NFT launching soon.</strong> You can
+                  still check your score and WL eligibility below.
                 </p>
               )}
 
@@ -607,7 +608,7 @@ export function LookupWorkspace({
                 <button
                   type="button"
                   onClick={handleMintStats}
-                  disabled={mintingStep !== null}
+                  disabled={mintingStep !== null || !contractsDeployed}
                   className="ins-btn-primary flex items-center justify-center gap-2 px-5 py-3 disabled:opacity-60"
                 >
                   {mintingStep === "stats" ? (
@@ -620,42 +621,20 @@ export function LookupWorkspace({
                   <span className="truncate text-[14px]">
                     {contractsDeployed
                       ? effectiveHasStats
-                        ? "Step 1: Update Stats NFT"
-                        : "Step 1: Mint Stats NFT"
-                      : effectiveHasStats
-                        ? "Step 1: Stats NFT Minted"
-                        : "Step 1: Mint Stats NFT"}
+                        ? "Update Stats NFT"
+                        : "Mint Stats NFT"
+                      : "Mainnet Stats NFT launching soon"}
                   </span>
                 </button>
 
-                {/* Step 2 */}
-                <button
-                  type="button"
-                  onClick={handleMintUnity}
-                  disabled={mintingStep !== null || !effectiveHasStats || effectiveHasUnity}
-                  className={`flex items-center justify-center gap-2 rounded-[4px] border px-5 py-3 text-[14px] font-medium transition ${
-                    effectiveHasUnity
-                      ? "border-[#c9afff]/40 bg-[#231b32] text-[#c9afff]"
-                      : effectiveHasStats
-                        ? "border-[#c9afff]/45 bg-[#1d1925] text-[#fcfaff] hover:bg-[#282135]"
-                        : "cursor-not-allowed border-[#f5f0ff]/[0.09] bg-[#0c0b10] text-[#aaa1b7]/70"
-                  }`}
+                {/* Phase 2 */}
+                <Link
+                  href="/collection"
+                  className="flex items-center justify-center gap-2 rounded-[4px] border border-[#c9afff]/45 bg-[#1d1925] px-5 py-3 text-[14px] font-medium text-[#fcfaff] transition hover:bg-[#282135]"
                 >
-                  {mintingStep === "unity" ? (
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                  ) : effectiveHasUnity ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : effectiveHasStats ? (
-                    <Unlock className="h-4 w-4 text-[#c9afff]" />
-                  ) : (
-                    <Lock className="h-4 w-4" />
-                  )}
-                  <span className="truncate">
-                    {effectiveHasUnity
-                      ? "Unity NFT Minted (1 / 1)"
-                      : "Step 2: Mint Unity NFT"}
-                  </span>
-                </button>
+                  <ShieldCheck className="h-4 w-4 text-[#c9afff]" />
+                  <span className="truncate">Check WL eligibility</span>
+                </Link>
               </div>
 
               <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">

@@ -70,7 +70,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
             )}
 
             <p className="mt-4 max-w-[480px] text-[15px] leading-[1.6] text-[#b4a7d6] sm:text-[16px]">
-              1,111 glossy 3D vinyl drops, 1 per wallet—exclusively for Stats NFT holders.
+              1,111 glossy 3D vinyl drops, 1 per wallet. Phase 1 GTD (Priority FCFS) for Top 5 Ink NFT holders, Phase 2 FCFS for Unity Stats NFT holders.
             </p>
 
             {/* Live Supply Metric Card */}
@@ -93,7 +93,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               </div>
 
               <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-[#b4a7d6]">
-                <span>Gate: Stats NFT balance &gt; 0</span>
+                <span>Mint: OpenSea Studio Drop · Ink Mainnet</span>
                 <span>1 per wallet</span>
               </div>
             </div>
@@ -114,7 +114,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                   {effectiveHasUnity
                     ? "View your Unity NFT"
                     : effectiveHasStats
-                      ? "Mint Unity NFT"
+                      ? "Check WL eligibility"
                       : "Explore 1,111 Collection"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>

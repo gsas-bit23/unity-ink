@@ -3,7 +3,7 @@ import { encodeAbiParameters, isAddress, keccak256, parseAbiParameters } from "v
 import { privateKeyToAccount } from "viem/accounts";
 import { lookupXHandle, sanitizeHandle } from "@/lib/x-data";
 import { fetchInkOnchainStats } from "@/lib/onchain";
-import { MINT_CHAIN, STATS_NFT_ADDRESS } from "@/lib/contracts";
+import { MAINNET_STATS_NFT_ADDRESS as STATS_NFT_ADDRESS, MINT_CHAIN } from "@/lib/contracts";
 
 export async function POST(req: NextRequest) {
   try {

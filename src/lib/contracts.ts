@@ -17,7 +17,9 @@ export const INK_SEPOLIA = {
 } as const;
 
 /** Chain where the Unity contracts are deployed / mints happen. Stats always come from Ink Mainnet. */
-export const MINT_CHAIN_ID = Number(process.env.NEXT_PUBLIC_MINT_CHAIN_ID || "57073");
+// Unity launches on Ink Mainnet (57073).
+// The Vercel project env still carries the old Ink Sepolia (763373) value, so it is pinned here.
+export const MINT_CHAIN_ID: number = INK_MAINNET.id;
 export const MINT_CHAIN = MINT_CHAIN_ID === INK_SEPOLIA.id ? INK_SEPOLIA : INK_MAINNET;
 export const IS_SEPOLIA_MINT = MINT_CHAIN.id === INK_SEPOLIA.id;
 export const MINT_CHAIN_LABEL = IS_SEPOLIA_MINT ? "Ink Sepolia Testnet" : "Ink Mainnet";
@@ -141,3 +143,25 @@ export const UNITY_COLLECTION_ABI = [
     outputs: [{ name: "", type: "uint256" }],
   },
 ] as const;
+
+/**
+ * Contracts deployed on Ink Sepolia during testing. They must never be treated as
+ * live Ink Mainnet contracts, even if an environment variable still points at them.
+ */
+const INK_SEPOLIA_TEST_ADDRESSES = new Set([
+  "0xd3b16975deadae0792c05482228f6764cfd6ac08", // UnityStatsNFT (Ink Sepolia)
+  "0xf6f03a7796a3a9d9a97c817cfeb74e3759f65c51", // UnityCollection (Ink Sepolia)
+]);
+
+function mainnetAddressOrEmpty(addr: string): `0x${string}` | "" {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) return "";
+  if (!IS_SEPOLIA_MINT && INK_SEPOLIA_TEST_ADDRESSES.has(addr.toLowerCase())) return "";
+  return addr as `0x${string}`;
+}
+
+/** Unity Stats NFT address on the mint chain, or "" when it is not deployed there yet. */
+export const MAINNET_STATS_NFT_ADDRESS = mainnetAddressOrEmpty(STATS_NFT_ADDRESS);
+/** Unity Collection address on the mint chain, or "" when it is not deployed there yet. */
+export const MAINNET_UNITY_NFT_ADDRESS = mainnetAddressOrEmpty(UNITY_NFT_ADDRESS);
+/** True once the Unity Stats NFT is live on the mint chain. */
+export const STATS_NFT_LIVE = Boolean(MAINNET_STATS_NFT_ADDRESS);

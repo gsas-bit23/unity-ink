@@ -29,7 +29,7 @@ const NODES = [
   },
   {
     title: "1,111 Unity",
-    subtitle: "Gated Mint",
+    subtitle: "2-Phase Mint",
     icon: Layers,
     delayClass: "unity-beam-pulse-delay-4",
   },
