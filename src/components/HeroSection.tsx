@@ -2,134 +2,119 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { UnityCrystalHero, UnityMark } from "@/components/UnityLogo";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { UnityMark } from "@/components/UnityLogo";
 
 export function HeroSection() {
   return (
-    <section
-      className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
-    >
-      {/* Pure SVG Atmospheric Obsidian-Violet Horizon Landscape (transparent sky for AmbientStarfield) */}
+    <section className="relative overflow-hidden pb-16 pt-10 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">
+      {/* Dreamy Deep-Amethyst / Orchid / Cyan Studio Glow Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1440 680"
-          preserveAspectRatio="xMidYMax slice"
-          className="h-full w-full"
-        >
-          <defs>
-            <radialGradient id="hero-sky-glow" cx="68%" cy="56%" r="55%">
-              <stop offset="0%" stopColor="#9467fe" stopOpacity="0.26" />
-              <stop offset="38%" stopColor="#4c219c" stopOpacity="0.12" />
-              <stop offset="78%" stopColor="#0c0b10" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="hero-horizon-bloom" cx="66%" cy="77%" r="42%">
-              <stop offset="0%" stopColor="#c9afff" stopOpacity="0.3" />
-              <stop offset="45%" stopColor="#7c4dff" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#0c0b10" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="hero-water-fade" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#170d2b" stopOpacity="0.72" />
-              <stop offset="55%" stopColor="#0d0718" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#0c0b10" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="hero-ridge-far" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1b1033" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#0d0717" stopOpacity="0.82" />
-            </linearGradient>
-            <linearGradient id="hero-ridge-near" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#120a21" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#090510" stopOpacity="0.86" />
-            </linearGradient>
-          </defs>
-
-          {/* Ambient sky luminescence */}
-          <rect width="1440" height="680" fill="url(#hero-sky-glow)" />
-
-          {/* Horizon violet atmospheric bloom */}
-          <ellipse cx="960" cy="520" rx="620" ry="180" fill="url(#hero-horizon-bloom)" />
-
-          {/* Far mountain silhouettes */}
-          <path
-            d="M0 526 L124 476 L262 496 L418 446 L568 486 L724 432 L878 468 L1042 420 L1186 462 L1328 434 L1440 468 L1440 532 L0 532 Z"
-            fill="url(#hero-ridge-far)"
-          />
-
-          {/* Near obsidian ridges */}
-          <path
-            d="M0 532 L96 502 L226 518 L368 484 L512 512 L658 488 L814 514 L982 478 L1132 508 L1284 486 L1440 512 L1440 536 L0 536 Z"
-            fill="url(#hero-ridge-near)"
-          />
-
-          {/* Stillwater plane below horizon */}
-          <rect x="0" y="532" width="1440" height="148" fill="url(#hero-water-fade)" />
-
-          {/* Crisp luminous horizon line */}
-          <line
-            x1="0"
-            y1="532"
-            x2="1440"
-            y2="532"
-            stroke="#c9afff"
-            strokeOpacity="0.22"
-            strokeWidth="1"
-          />
-
-          {/* Shimmering stillwater violet reflections */}
-          <g className="unity-water-shimmer">
-            <rect x="760" y="544" width="420" height="1.5" rx="1" fill="#c9afff" fillOpacity="0.34" />
-            <rect x="820" y="558" width="310" height="1.5" rx="1" fill="#c9afff" fillOpacity="0.24" />
-            <rect x="860" y="574" width="230" height="1.5" rx="1" fill="#9467fe" fillOpacity="0.26" />
-            <rect x="895" y="592" width="165" height="1.5" rx="1" fill="#c9afff" fillOpacity="0.18" />
-            <rect x="920" y="612" width="110" height="1.2" rx="1" fill="#9467fe" fillOpacity="0.16" />
-          </g>
-        </svg>
+        <div
+          className="absolute right-[4%] top-[6%] h-[440px] w-[440px] rounded-full blur-[110px] sm:h-[560px] sm:w-[560px]"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(176, 128, 255, 0.34) 0%, rgba(240, 140, 255, 0.16) 42%, rgba(123, 232, 255, 0.08) 68%, rgba(12, 8, 27, 0) 80%)",
+          }}
+        />
+        <div
+          className="absolute -left-24 bottom-[-80px] h-[340px] w-[480px] rounded-full blur-[120px]"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(123, 232, 255, 0.14) 0%, rgba(155, 109, 255, 0.12) 48%, rgba(12, 8, 27, 0) 76%)",
+          }}
+        />
       </div>
 
       {/* Foreground Content Grid */}
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#f5f0ff]/[0.12] bg-[#141219]/85 px-3 py-1.5 backdrop-blur-sm">
-              <UnityMark size={15} />
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e2dce9]">
-                Built on Ink
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Friendly Editorial Column */}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#e8dcff]/[0.16] bg-[#140e2b]/80 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md">
+              <UnityMark size={16} />
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e6deff]">
+                Built on Ink · 3D Vinyl Drops
               </span>
             </div>
 
             <h1 className="hero-display mt-6 text-[#fcfaff]">
               Strength in{" "}
-              <span className="text-[#c9afff]">Unity.</span>
+              <span className="vinyl-gradient-text">Unity.</span>
             </h1>
 
-            <p className="mt-4 max-w-[520px] text-[16px] leading-[1.55] text-[#aaa1b7] sm:text-[18px]">
-              Verify your Ink rank and activity, mint your Stats NFT, and unlock the 1,111 collection.
+            <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6] text-[#b4a7d6] sm:text-[18px]">
+              Verify your Proof of Ink rank and onchain activity, mint your Stats NFT, and unlock the 1,111 collectible 3D vinyl water-drop collection.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 href="/stats"
-                className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3"
+                className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3.5"
               >
                 Check your stats
                 <ArrowRight className="h-4 w-4" />
               </Link>
 
               <Link
-                href="/docs"
-                className="ins-link-secondary inline-flex items-center gap-1.5"
+                href="/collection"
+                className="ins-btn-raised inline-flex items-center gap-2 px-5 py-3.5 text-[14px]"
               >
-                Read docs
-                <ArrowRight className="h-3.5 w-3.5" />
+                <Sparkles className="h-4 w-4 text-[#d3b8ff]" />
+                Explore 1,111 art
               </Link>
             </div>
           </div>
 
-          {/* Right Sculptural Crystalline Emblem */}
-          <div className="flex justify-center lg:col-span-5 lg:justify-end">
-            <UnityCrystalHero />
+          {/* Right: Featured Glossy 3D Vinyl Studio Stage with Looping Cat-Play Video */}
+          <div className="flex justify-center lg:col-span-6 lg:justify-end">
+            <div className="relative w-full max-w-[440px] sm:max-w-[470px]">
+              {/* Radiant studio halo behind the vinyl stage */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 rounded-[44px] blur-3xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 45%, rgba(186, 132, 255, 0.36) 0%, rgba(240, 140, 255, 0.2) 45%, rgba(123, 232, 255, 0.14) 72%, rgba(12, 8, 27, 0) 100%)",
+                }}
+              />
+
+              {/* Plush Rounded-3xl Glossy Vinyl Stage */}
+              <div className="vinyl-stage group relative rounded-3xl p-2.5 transition-transform duration-500 hover:-translate-y-1 sm:p-3">
+                {/* Glossy top-edge inner sheen */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                />
+
+                {/* Seamless 3D Vinyl Character Animation */}
+                <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#0c081b]">
+                  <video
+                    src="/hero/unity-mascot-cat.mp4"
+                    poster="/hero/unity-mascot-poster.webp"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-label="Unity 3D vinyl water-drop mascot playfully swatting at a glowing neon ink spark like a cat"
+                    className="block h-full w-full object-cover"
+                  />
+
+                  {/* Subtle top-left floating pill badge */}
+                  <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#e8dcff]/25 bg-[#140e2b]/75 px-3 py-1 text-[11px] font-semibold text-[#fcfaff] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#7be8ff] shadow-[0_0_8px_#7be8ff]" />
+                    <span>Live on Ink</span>
+                  </div>
+
+                  {/* Subtle bottom-right floating pill badge */}
+                  <div className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-[#e8dcff]/25 bg-[#140e2b]/80 px-3 py-1 font-mono text-[11px] font-medium text-[#e6deff] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md">
+                    <Sparkles className="h-3 w-3 text-[#f08cff]" />
+                    <span>1,111 Unique Vinyl Drops</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

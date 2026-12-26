@@ -27,7 +27,7 @@ export function CommunityMarquee() {
   return (
     <div
       aria-label="Top Proof of Ink contributors"
-      className="unity-marquee-container relative overflow-hidden border-y border-[#f5f0ff]/[0.09] bg-[#0f0e14]/70 py-3.5 backdrop-blur-[2px]"
+      className="unity-marquee-container relative overflow-hidden border-y border-[#e8dcff]/[0.1] bg-[#140e2b]/75 py-3.5 backdrop-blur-md"
       style={{
         maskImage:
           "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
@@ -48,16 +48,16 @@ export function CommunityMarquee() {
                   <Link
                     href={`/stats?handle=${encodeURIComponent(c.handle)}`}
                     tabIndex={dup === 1 ? -1 : 0}
-                    className="group inline-flex items-center gap-2 px-4 py-0.5 text-[13px] transition hover:text-[#fcfaff] focus:outline-none"
+                    className="group inline-flex items-center gap-2 rounded-full px-4 py-1 text-[13px] transition hover:bg-[#1e163c]/80 hover:text-[#fcfaff] focus:outline-none"
                   >
-                    <span className="font-medium text-[#e2dce9] transition-colors group-hover:text-[#fcfaff]">
+                    <span className="font-semibold text-[#e6deff] transition-colors group-hover:text-[#fcfaff]">
                       @{c.handle}
                     </span>
-                    <span className="font-mono text-[11px] text-[#c9afff]">#{c.rank}</span>
+                    <span className="font-mono text-[11px] text-[#d3b8ff]">#{c.rank}</span>
                   </Link>
                   <span
                     aria-hidden="true"
-                    className="h-1 w-1 shrink-0 rounded-full bg-[#c9afff]/55"
+                    className="mx-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f08cff]/60"
                   />
                 </React.Fragment>
               ))}
@@ -65,7 +65,7 @@ export function CommunityMarquee() {
           ))}
         </div>
       ) : (
-        <div className="flex items-center justify-center py-0.5 font-mono text-[11px] tracking-wide text-[#aaa1b7]">
+        <div className="flex items-center justify-center py-0.5 font-mono text-[11px] tracking-wide text-[#b4a7d6]">
           Loading Proof of Ink contributors...
         </div>
       )}

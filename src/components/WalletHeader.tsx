@@ -62,9 +62,9 @@ export function WalletHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#e8dcff]/[0.12] bg-[#0c081b]/85 backdrop-blur-xl">
         <div className="flex h-[64px] w-full items-center justify-between gap-3 px-4 sm:px-5">
-          {/* Left: Unity emblem + wordmark + subtle network pill */}
+          {/* Left: Unity emblem + wordmark + soft network pill */}
           <div className="flex min-w-0 shrink-0 items-center gap-2.5">
             <Link
               href="/"
@@ -72,25 +72,27 @@ export function WalletHeader() {
               aria-label="Unity Home"
             >
               <UnityMark
-                size={26}
-                className="shrink-0 transition-transform duration-200 group-hover:scale-105"
+                size={28}
+                className="shrink-0 transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="text-[16px] font-semibold tracking-[-0.03em] text-[#fcfaff]">
+              <span className="text-[17px] font-bold tracking-[-0.025em] text-[#fcfaff]">
                 Unity
               </span>
             </Link>
 
-            <span className="hidden items-center gap-1.5 rounded-[4px] border border-[#f5f0ff]/[0.11] bg-[#141219] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#aaa1b7] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#e8dcff]/[0.14] bg-[#140e2b]/85 px-2.5 py-0.5 font-mono text-[10px] tracking-wide text-[#b4a7d6] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:inline-flex">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  IS_SEPOLIA_MINT ? "bg-[#c9afff]" : "bg-[#9467fe]"
+                  IS_SEPOLIA_MINT
+                    ? "bg-[#d3b8ff] shadow-[0_0_8px_#d3b8ff]"
+                    : "bg-[#7be8ff] shadow-[0_0_8px_#7be8ff]"
                 }`}
               />
               {IS_SEPOLIA_MINT ? "Ink Sepolia" : "Ink"}
             </span>
           </div>
 
-          {/* Center: Quick search bar with ⌘K */}
+          {/* Center: Pill quick search bar with ⌘K */}
           <form
             onSubmit={handleSearchSubmit}
             className="hidden max-w-[440px] flex-1 md:block"
@@ -98,30 +100,30 @@ export function WalletHeader() {
             aria-label="Quick search X handle or wallet"
           >
             <div className="group relative flex items-center">
-              <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#aaa1b7] transition-colors group-focus-within:text-[#c9afff]" />
+              <Search className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#b4a7d6] transition-colors group-focus-within:text-[#d3b8ff]" />
               <input
                 ref={inputRef}
                 type="text"
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 placeholder="Search X handle or 0x wallet..."
-                className="h-[38px] w-full rounded-[4px] border border-[#2e2938] bg-[#141219] pl-9 pr-14 text-[13px] text-[#fcfaff] placeholder-[#aaa1b7]/75 outline-none transition focus:border-[#c9afff]/60 focus:bg-[#17141f]"
+                className="h-[40px] w-full rounded-full border border-[#e8dcff]/[0.14] bg-[#140e2b]/80 pl-10 pr-14 text-[13px] text-[#fcfaff] placeholder-[#b4a7d6]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] outline-none transition focus:border-[#d3b8ff]/55 focus:bg-[#1a1238]"
               />
-              <kbd className="pointer-events-none absolute right-2.5 inline-flex items-center gap-0.5 rounded-[3px] border border-[#f5f0ff]/[0.13] bg-[#1d1925] px-1.5 py-0.5 font-mono text-[10px] text-[#aaa1b7]">
+              <kbd className="pointer-events-none absolute right-3 inline-flex items-center gap-0.5 rounded-full border border-[#e8dcff]/[0.14] bg-[#1e163c] px-2 py-0.5 font-mono text-[10px] text-[#b4a7d6]">
                 ⌘K
               </kbd>
             </div>
           </form>
 
-          {/* Right: Docs link + Chain switch + Connect wallet */}
+          {/* Right: Docs pill + Chain switch + Connect wallet */}
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/docs"
               aria-current={isRouteActive("/docs") ? "page" : undefined}
-              className={`inline-flex h-[36px] items-center gap-1.5 rounded-[4px] border px-2.5 text-[13px] font-medium transition sm:px-3 ${
+              className={`inline-flex h-[38px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition sm:px-3.5 ${
                 isRouteActive("/docs")
-                  ? "border-[#c9afff]/40 bg-[#231b32] text-[#c9afff]"
-                  : "border-transparent text-[#aaa1b7] hover:border-[#f5f0ff]/[0.1] hover:bg-[#141219] hover:text-[#fcfaff]"
+                  ? "border-[#d3b8ff]/45 bg-[#271c4a] text-[#d3b8ff]"
+                  : "border-transparent text-[#b4a7d6] hover:border-[#e8dcff]/[0.14] hover:bg-[#140e2b] hover:text-[#fcfaff]"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -132,9 +134,9 @@ export function WalletHeader() {
               <button
                 type="button"
                 onClick={switchToInk}
-                className="inline-flex h-[36px] items-center gap-1.5 rounded-[4px] border border-[#8e73b9] bg-[#231b32] px-2.5 text-[12px] font-medium text-[#fcfaff] transition hover:bg-[#2c223f] sm:px-3"
+                className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[#a78bfa] bg-[#271c4a] px-3 text-[12px] font-semibold text-[#fcfaff] transition hover:bg-[#32245f] sm:px-3.5"
               >
-                <AlertTriangle className="h-3.5 w-3.5 text-[#c9afff]" />
+                <AlertTriangle className="h-3.5 w-3.5 text-[#d3b8ff]" />
                 <span className="hidden sm:inline">
                   {IS_SEPOLIA_MINT ? "Switch to Ink Sepolia" : "Switch to Ink"}
                 </span>
@@ -147,11 +149,11 @@ export function WalletHeader() {
                 type="button"
                 onClick={!isInk ? switchToInk : undefined}
                 title={connectedAddress}
-                className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3 text-[13px]"
+                className="ins-btn-raised inline-flex h-[38px] items-center gap-2 px-3.5 text-[13px]"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isInk ? "bg-[#c9afff] shadow-[0_0_8px_#c9afff]" : "bg-amber-300"
+                    isInk ? "bg-[#7be8ff] shadow-[0_0_8px_#7be8ff]" : "bg-amber-300"
                   }`}
                 />
                 <span className="font-mono text-[12px] text-[#fcfaff]">
@@ -163,9 +165,9 @@ export function WalletHeader() {
                 type="button"
                 onClick={connectWallet}
                 disabled={connecting}
-                className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3.5 text-[13px] disabled:opacity-60"
+                className="ins-btn-raised inline-flex h-[38px] items-center gap-2 px-4 text-[13px] disabled:opacity-60"
               >
-                <Wallet className="h-3.5 w-3.5 text-[#c9afff]" />
+                <Wallet className="h-3.5 w-3.5 text-[#d3b8ff]" />
                 <span>{connecting ? "Connecting..." : "Connect wallet"}</span>
               </button>
             )}
@@ -175,7 +177,7 @@ export function WalletHeader() {
         {/* Mobile / Tablet Route Navigation */}
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-5 border-t border-[#f5f0ff]/[0.07] bg-[#0c0b10]/95 lg:hidden"
+          className="grid grid-cols-5 border-t border-[#e8dcff]/[0.09] bg-[#0c081b]/95 lg:hidden"
         >
           {NAV_ITEMS.map(({ href, shortLabel, label, icon: Icon }) => {
             const active = isRouteActive(href);
@@ -184,15 +186,15 @@ export function WalletHeader() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-2 text-[10px] font-medium transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-2 text-[10px] font-semibold transition ${
                   active
-                    ? "border-[#c9afff] bg-[#231b32] text-[#fcfaff]"
-                    : "border-transparent text-[#aaa1b7] hover:bg-[#141219] hover:text-[#fcfaff]"
+                    ? "border-[#d3b8ff] bg-[#271c4a]/80 text-[#fcfaff]"
+                    : "border-transparent text-[#b4a7d6] hover:bg-[#140e2b] hover:text-[#fcfaff]"
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 shrink-0 ${
-                    active ? "text-[#c9afff]" : "text-[#aaa1b7]"
+                    active ? "text-[#d3b8ff]" : "text-[#b4a7d6]"
                   }`}
                 />
                 <span className="sm:hidden">{shortLabel}</span>
@@ -206,7 +208,7 @@ export function WalletHeader() {
       {/* Desktop Left Icon Rail */}
       <aside
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[60px] flex-col items-center justify-between border-r border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md py-4 lg:flex"
+        className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[64px] flex-col items-center justify-between border-r border-[#e8dcff]/[0.1] bg-[#0c081b]/85 py-4 backdrop-blur-xl lg:flex"
       >
         <nav className="flex flex-col items-center gap-2">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
@@ -217,18 +219,18 @@ export function WalletHeader() {
                 href={href}
                 aria-label={label}
                 aria-current={active ? "page" : undefined}
-                className={`group relative flex h-10 w-10 items-center justify-center rounded-[4px] border transition ${
+                className={`group relative flex h-11 w-11 items-center justify-center rounded-2xl border transition-all duration-200 ${
                   active
-                    ? "border-[#c9afff]/35 bg-[#231b32] text-[#c9afff]"
-                    : "border-transparent text-[#aaa1b7] hover:bg-[#1d1925] hover:text-[#fcfaff]"
+                    ? "border-[#d3b8ff]/45 bg-[#271c4a] text-[#d3b8ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_0_20px_rgba(155,109,255,0.28)]"
+                    : "border-transparent text-[#b4a7d6] hover:scale-105 hover:bg-[#1e163c] hover:text-[#fcfaff]"
                 }`}
               >
                 <Icon
                   className={`h-[18px] w-[18px] transition-colors ${
-                    active ? "text-[#c9afff]" : "group-hover:text-[#c9afff]"
+                    active ? "text-[#d3b8ff]" : "group-hover:text-[#d3b8ff]"
                   }`}
                 />
-                <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                <span className="pointer-events-none absolute left-[56px] z-50 whitespace-nowrap rounded-full border border-[#e8dcff]/[0.16] bg-[#140e2b] px-3 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
                   {label}
                 </span>
               </Link>
@@ -242,10 +244,10 @@ export function WalletHeader() {
             target="_blank"
             rel="noreferrer"
             aria-label="Ink Explorer"
-            className="group relative flex h-10 w-10 items-center justify-center rounded-[4px] text-[#aaa1b7] transition hover:bg-[#1d1925] hover:text-[#fcfaff]"
+            className="group relative flex h-10 w-10 items-center justify-center rounded-2xl text-[#b4a7d6] transition hover:bg-[#1e163c] hover:text-[#fcfaff]"
           >
             <ArrowUpRight className="h-[17px] w-[17px]" />
-            <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+            <span className="pointer-events-none absolute left-[56px] z-50 whitespace-nowrap rounded-full border border-[#e8dcff]/[0.16] bg-[#140e2b] px-3 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
               Ink Explorer
             </span>
           </a>
@@ -260,18 +262,18 @@ export function WalletHeader() {
                   : `Wrong network — switch to ${MINT_CHAIN.name}`
                 : "Connect wallet"
             }
-            className="group relative flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#141219] transition hover:border-[#c9afff]/40"
+            className="group relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[#e8dcff]/[0.14] bg-[#140e2b] transition hover:border-[#d3b8ff]/45"
           >
             <span
               className={`h-2 w-2 rounded-full ${
                 connectedAddress
                   ? isInk
-                    ? "bg-[#c9afff] shadow-[0_0_10px_#c9afff]"
+                    ? "bg-[#7be8ff] shadow-[0_0_10px_#7be8ff]"
                     : "bg-amber-300"
-                  : "bg-[#aaa1b7]/45"
+                  : "bg-[#b4a7d6]/45"
               }`}
             />
-            <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+            <span className="pointer-events-none absolute left-[56px] z-50 whitespace-nowrap rounded-full border border-[#e8dcff]/[0.16] bg-[#140e2b] px-3 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
               {connectedAddress
                 ? isInk
                   ? `${MINT_CHAIN.name} connected`

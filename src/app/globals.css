@@ -1,27 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0c0b10;
-  --hero-bg: #0b0611;
-  --marquee-bg: #0f0e14;
-  --surface: #141219;
-  --surface-glass: rgba(20, 18, 25, 0.85);
-  --raised: #1d1925;
-  --hover: #211b2c;
-  --line: #2e2938;
-  --hairline: rgba(245, 240, 255, 0.11);
-  --hairline-subtle: rgba(245, 240, 255, 0.09);
+  --bg: #0c081b;
+  --hero-bg: #0e0822;
+  --marquee-bg: #120c27;
+  --surface: #140e2b;
+  --surface-glass: rgba(24, 17, 50, 0.78);
+  --raised: #1e163c;
+  --hover: #271d4d;
+  --line: #34285d;
+  --hairline: rgba(232, 220, 255, 0.14);
+  --hairline-subtle: rgba(232, 220, 255, 0.09);
   --text: #fcfaff;
-  --text-body: #e2dce9;
-  --muted: #aaa1b7;
-  --lilac: #c9afff;
-  --lilac-hover: #e4d6ff;
-  --lilac-link: #c5abff;
-  --lilac-link-hover: #e8dfff;
-  --ink-on-lilac: #180e2d;
-  --violet: #9467fe;
-  --selected: #231b32;
-  --selected-border: #8e73b9;
+  --text-body: #e6deff;
+  --muted: #b4a7d6;
+  --lilac: #d3b8ff;
+  --lilac-hover: #eadcff;
+  --lilac-link: #d1b6ff;
+  --lilac-link-hover: #f0e6ff;
+  --orchid: #f08cff;
+  --cyan-glow: #7be8ff;
+  --ink-on-lilac: #160b2e;
+  --violet: #9b6dff;
+  --selected: #271c4a;
+  --selected-border: #a78bfa;
 }
 
 @theme inline {
@@ -45,88 +47,142 @@ body {
 }
 
 ::selection {
-  background: #c9afff;
-  color: #180e2d;
+  background: #d3b8ff;
+  color: #160b2e;
 }
 
 .font-mono {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Signature INS surfaces */
+/* Plush tactile glass-vinyl card surface with glossy top specular rim */
 .ink-card {
-  background: var(--surface-glass);
-  border: 1px solid var(--hairline);
-  box-shadow: 0 1px 0 rgba(245, 240, 255, 0.035) inset;
+  background: linear-gradient(
+    180deg,
+    rgba(36, 26, 72, 0.78) 0%,
+    rgba(20, 14, 43, 0.86) 100%
+  );
+  border: 1px solid rgba(232, 220, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 46px rgba(6, 3, 18, 0.48);
+  backdrop-filter: blur(14px);
 }
 
-/* Signature INS crisp buttons */
+.vinyl-stage {
+  background: linear-gradient(
+    165deg,
+    rgba(45, 31, 90, 0.72) 0%,
+    rgba(20, 14, 44, 0.88) 55%,
+    rgba(16, 10, 36, 0.94) 100%
+  );
+  border: 1px solid rgba(232, 220, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(123, 232, 255, 0.1),
+    0 28px 80px rgba(8, 3, 24, 0.72),
+    0 0 64px rgba(155, 109, 255, 0.24);
+}
+
+/* Playful glossy vinyl pill buttons */
 .ins-btn-primary {
-  background: var(--lilac);
+  background: linear-gradient(135deg, #e7d8ff 0%, #cfb0ff 52%, #b587ff 100%);
   color: var(--ink-on-lilac);
-  border-radius: 4px;
-  font-weight: 570;
+  border-radius: 9999px;
+  font-weight: 700;
   font-size: 15px;
   line-height: 1.25;
-  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 28px rgba(155, 109, 255, 0.34);
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease,
+    filter 180ms ease,
+    opacity 150ms ease;
 }
 
 .ins-btn-primary:hover:not(:disabled) {
-  background: var(--lilac-hover);
+  filter: brightness(1.06);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 14px 36px rgba(176, 128, 255, 0.48);
 }
 
 .ins-btn-primary:active:not(:disabled) {
-  transform: translateY(0.5px);
+  transform: translateY(0px) scale(0.98);
 }
 
 .ins-btn-raised {
-  background: var(--raised);
-  border: 1px solid rgba(245, 240, 255, 0.2);
+  background: linear-gradient(180deg, rgba(44, 33, 84, 0.85) 0%, rgba(28, 20, 58, 0.92) 100%);
+  border: 1px solid rgba(232, 220, 255, 0.2);
   color: var(--text);
-  border-radius: 4px;
-  font-weight: 520;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .ins-btn-raised:hover:not(:disabled) {
-  background: #252030;
-  border-color: rgba(245, 240, 255, 0.3);
+  background: linear-gradient(180deg, rgba(56, 42, 104, 0.92) 0%, rgba(36, 26, 74, 0.95) 100%);
+  border-color: rgba(211, 184, 255, 0.45);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 24px rgba(124, 77, 255, 0.24);
+}
+
+.ins-btn-raised:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .ins-link-secondary {
   color: var(--lilac-link);
-  font-weight: 520;
+  font-weight: 600;
   font-size: 14px;
-  transition: color 150ms ease;
+  transition: color 160ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .ins-link-secondary:hover {
   color: var(--lilac-link-hover);
 }
 
-/* Editorial Display Typography */
+/* Warm Friendly Display Typography */
 .hero-display {
-  font-size: clamp(40px, 5.4vw, 72px);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  font-weight: 600;
+  font-size: clamp(40px, 5.4vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 800;
 }
 
 .section-display {
-  font-size: clamp(30px, 3.6vw, 48px);
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-  font-weight: 580;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
 
-/* Floating crystalline levitation */
+/* Luminous vinyl gradient text */
+.vinyl-gradient-text {
+  background: linear-gradient(120deg, #f5d8ff 0%, #d3b8ff 48%, #8be8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Floating plush vinyl levitation */
 @keyframes unityFloat {
   0%,
   100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
 }
 
@@ -137,8 +193,8 @@ body {
     transform: scaleX(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scaleX(0.92);
+    opacity: 0.48;
+    transform: scaleX(0.94);
   }
 }
 
@@ -201,7 +257,6 @@ body {
   animation-delay: -2.75s;
 }
 
-/* Subtle water shimmer in hero horizon */
 @keyframes unityWaterShimmer {
   0%,
   100% {
@@ -238,9 +293,7 @@ html {
   color-scheme: only dark;
 }
 
-/* Fallbacks for older engines without oklab() (e.g. Chromium < 111, Mises Browser).
-   Tailwind v4 emits opacity-modified hex colors as bare oklab(); these rgba() values
-   equal the same source hex + alpha, and only apply when oklab() is unsupported. */
+/* Fallbacks for older engines without oklab() (e.g. Chromium < 111, Mises Browser). */
 @supports not (color: oklab(0% 0 0)) {
   :root {
     --color-red-200: #ffc9c9;
@@ -257,6 +310,12 @@ html {
   .border-\[\#c9afff\]\/35 { border-color: rgba(201, 175, 255, 0.35); }
   .border-\[\#c9afff\]\/40 { border-color: rgba(201, 175, 255, 0.4); }
   .border-\[\#c9afff\]\/45 { border-color: rgba(201, 175, 255, 0.45); }
+  .border-\[\#d3b8ff\]\/35 { border-color: rgba(211, 184, 255, 0.35); }
+  .border-\[\#d3b8ff\]\/45 { border-color: rgba(211, 184, 255, 0.45); }
+  .border-\[\#e8dcff\]\/\[0\.12\] { border-color: rgba(232, 220, 255, 0.12); }
+  .border-\[\#e8dcff\]\/\[0\.14\] { border-color: rgba(232, 220, 255, 0.14); }
+  .border-\[\#e8dcff\]\/\[0\.16\] { border-color: rgba(232, 220, 255, 0.16); }
+  .border-\[\#e8dcff\]\/\[0\.18\] { border-color: rgba(232, 220, 255, 0.18); }
 
   .border-\[\#f5f0ff\]\/\[0\.07\] { border-color: rgba(245, 240, 255, 0.07); }
   .border-\[\#f5f0ff\]\/\[0\.08\] { border-color: rgba(245, 240, 255, 0.08); }
@@ -267,6 +326,15 @@ html {
   .border-\[\#f5f0ff\]\/\[0\.13\] { border-color: rgba(245, 240, 255, 0.13); }
   .border-\[\#f5f0ff\]\/\[0\.14\] { border-color: rgba(245, 240, 255, 0.14); }
   .border-\[\#f5f0ff\]\/\[0\.16\] { border-color: rgba(245, 240, 255, 0.16); }
+
+  .bg-\[\#0c081b\]\/85 { background-color: rgba(12, 8, 27, 0.85); }
+  .bg-\[\#0c081b\]\/90 { background-color: rgba(12, 8, 27, 0.9); }
+  .bg-\[\#0c081b\]\/95 { background-color: rgba(12, 8, 27, 0.95); }
+  .bg-\[\#140e2b\]\/75 { background-color: rgba(20, 14, 43, 0.75); }
+  .bg-\[\#140e2b\]\/80 { background-color: rgba(20, 14, 43, 0.8); }
+  .bg-\[\#140e2b\]\/85 { background-color: rgba(20, 14, 43, 0.85); }
+  .bg-\[\#140e2b\]\/90 { background-color: rgba(20, 14, 43, 0.9); }
+  .bg-\[\#1e163c\]\/80 { background-color: rgba(30, 22, 60, 0.8); }
 
   .bg-\[\#0c0b10\]\/45 { background-color: rgba(12, 11, 16, 0.45); }
   .bg-\[\#0c0b10\]\/70 { background-color: rgba(12, 11, 16, 0.7); }
@@ -287,9 +355,11 @@ html {
   .to-\[\#f5f0ff\]\/10 { --tw-gradient-to: rgba(245, 240, 255, 0.1); }
 
   .text-\[\#aaa1b7\]\/70 { color: rgba(170, 161, 183, 0.7); }
+  .text-\[\#b4a7d6\]\/75 { color: rgba(180, 167, 214, 0.75); }
   .placeholder-\[\#aaa1b7\]\/65::placeholder { color: rgba(170, 161, 183, 0.65); }
   .placeholder-\[\#aaa1b7\]\/70::placeholder { color: rgba(170, 161, 183, 0.7); }
   .placeholder-\[\#aaa1b7\]\/75::placeholder { color: rgba(170, 161, 183, 0.75); }
+  .placeholder-\[\#b4a7d6\]\/70::placeholder { color: rgba(180, 167, 214, 0.7); }
 
   :is(:where(.group):hover .group-hover\:border-\[\#c9afff\]\/45) {
     border-color: rgba(201, 175, 255, 0.45);
@@ -302,8 +372,6 @@ html {
   .focus\:border-\[\#c9afff\]\/60:focus { border-color: rgba(201, 175, 255, 0.6); }
   .focus\:border-\[\#c9afff\]\/65:focus { border-color: rgba(201, 175, 255, 0.65); }
 
-  /* Tailwind v4 gradient directions interpolate "in oklab"; older engines drop the whole
-     linear-gradient(), so reset the direction variable to a plain direction there. */
   .bg-gradient-to-t { --tw-gradient-position: to top; }
   .bg-gradient-to-tr { --tw-gradient-position: to top right; }
   .bg-gradient-to-r { --tw-gradient-position: to right; }
@@ -314,7 +382,7 @@ html {
   .bg-gradient-to-tl { --tw-gradient-position: to top left; }
 }
 
-/* Collection art gallery */
+/* Collection art gallery — plush vinyl cards */
 @keyframes unityGalleryIn {
   from { opacity: 0; transform: translateY(14px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -329,20 +397,24 @@ html {
 }
 .unity-gallery-card {
   animation: unityGalleryIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 280ms ease;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 280ms ease, box-shadow 280ms ease;
 }
 .unity-gallery-card:hover,
 .unity-gallery-card:focus-visible {
-  transform: translateY(-6px);
-  border-color: rgba(201, 175, 255, 0.55);
-  box-shadow: 0 22px 50px rgba(7, 3, 18, 0.7), 0 0 0 1px rgba(201, 175, 255, 0.18), 0 0 42px rgba(148, 103, 254, 0.22);
+  transform: translateY(-6px) scale(1.01);
+  border-color: rgba(211, 184, 255, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 54px rgba(7, 3, 22, 0.72),
+    0 0 0 1px rgba(211, 184, 255, 0.22),
+    0 0 46px rgba(155, 109, 255, 0.28);
 }
 .unity-gallery-card img {
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .unity-gallery-card:hover img,
 .unity-gallery-card:focus-visible img {
-  transform: scale(1.045);
+  transform: scale(1.05);
 }
 .unity-modal-backdrop { animation: unityFadeIn 200ms ease both; }
 .unity-modal-panel { animation: unityModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }

@@ -45,39 +45,37 @@ const BEAM_PATHS = [
 
 export function HowItWorksSection() {
   return (
-    <section
-      className="relative overflow-hidden border-t border-[#f5f0ff]/[0.07] py-16 sm:py-20"
-    >
-      {/* Centered soft violet spotlight */}
+    <section className="relative overflow-hidden border-t border-[#e8dcff]/[0.08] py-16 sm:py-22">
+      {/* Centered soft lavender/orchid studio spotlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-20 h-[300px] w-[480px] -translate-x-1/2 rounded-full blur-[90px]"
+        className="pointer-events-none absolute left-1/2 top-20 h-[320px] w-[520px] -translate-x-1/2 rounded-full blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(148, 103, 254, 0.18) 0%, rgba(201, 175, 255, 0.07) 45%, rgba(12, 11, 16, 0) 74%)",
+            "radial-gradient(circle, rgba(155, 109, 255, 0.22) 0%, rgba(240, 140, 255, 0.1) 46%, rgba(12, 8, 27, 0) 76%)",
         }}
       />
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-        {/* Centered Editorial Heading */}
+        {/* Centered Heading */}
         <div className="mx-auto max-w-[640px] text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#d3b8ff]">
             How Unity Works
           </p>
           <h2 className="section-display mt-3 text-[#fcfaff]">
             One community,{" "}
-            <span className="text-[#c9afff]">connected on Ink.</span>
+            <span className="vinyl-gradient-text">connected on Ink.</span>
           </h2>
         </div>
 
-        {/* Central Glowing Emblem Pedestal */}
+        {/* Central Glowing Plush Emblem Pedestal */}
         <div className="mt-10 flex flex-col items-center">
-          <div className="relative flex h-[76px] w-[76px] items-center justify-center rounded-[12px] border border-[#c9afff]/35 bg-[#141219] shadow-[0_0_40px_rgba(148,103,254,0.28)]">
+          <div className="relative flex h-[80px] w-[80px] items-center justify-center rounded-3xl border border-[#d3b8ff]/40 bg-[#140e2b] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_44px_rgba(155,109,255,0.34)]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-3 rounded-[16px] bg-[#c9afff]/10 blur-xl"
+              className="pointer-events-none absolute -inset-3 rounded-3xl bg-[#d3b8ff]/15 blur-xl"
             />
-            <UnityMark size={40} className="relative z-10" />
+            <UnityMark size={42} className="relative z-10" />
           </div>
 
           {/* 5 Curved Animated SVG Energy Beams (Desktop / Tablet) */}
@@ -92,38 +90,35 @@ export function HowItWorksSection() {
               <defs>
                 <linearGradient id="unity-beam-grad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#fcfaff" stopOpacity="0.95" />
-                  <stop offset="45%" stopColor="#c9afff" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#9467fe" stopOpacity="0.25" />
+                  <stop offset="45%" stopColor="#f08cff" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#7be8ff" stopOpacity="0.45" />
                 </linearGradient>
               </defs>
 
-              {/* Base hairline conduits */}
               {BEAM_PATHS.map((d, idx) => (
                 <path
                   key={`base-${idx}`}
                   d={d}
-                  stroke="#f5f0ff"
-                  strokeOpacity="0.11"
-                  strokeWidth="1.25"
+                  stroke="#e8dcff"
+                  strokeOpacity="0.14"
+                  strokeWidth="1.5"
                 />
               ))}
 
-              {/* Animated luminous lavender energy pulses */}
               {BEAM_PATHS.map((d, idx) => (
                 <path
                   key={`pulse-${idx}`}
                   d={d}
                   stroke="url(#unity-beam-grad)"
-                  strokeWidth="2"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   className={`unity-beam-pulse ${NODES[idx].delayClass}`}
                 />
               ))}
 
-              {/* Origin + terminal glowing pins */}
-              <circle cx="500" cy="10" r="3.5" fill="#c9afff" />
+              <circle cx="500" cy="10" r="4" fill="#d3b8ff" />
               {[100, 300, 500, 700, 900].map((cx) => (
-                <circle key={cx} cx={cx} cy="156" r="3" fill="#c9afff" fillOpacity="0.75" />
+                <circle key={cx} cx={cx} cy="156" r="3.5" fill="#7be8ff" fillOpacity="0.85" />
               ))}
             </svg>
           </div>
@@ -131,27 +126,27 @@ export function HowItWorksSection() {
           {/* Mobile Vertical Connector */}
           <div
             aria-hidden="true"
-            className="h-8 w-px bg-gradient-to-b from-[#c9afff]/60 to-[#f5f0ff]/10 md:hidden"
+            className="h-8 w-px bg-gradient-to-b from-[#d3b8ff]/60 to-[#e8dcff]/10 md:hidden"
           />
 
-          {/* 5 Clean Icon Tiles */}
-          <div className="grid w-full max-w-[1000px] grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5 md:gap-4">
+          {/* 5 Plush Glass-Vinyl Icon Tiles */}
+          <div className="grid w-full max-w-[1000px] grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-5 md:gap-4">
             {NODES.map(({ title, subtitle, icon: Icon }, idx) => (
               <div
                 key={title}
-                className="ink-card group flex flex-row items-center gap-3.5 rounded-[6px] p-4 text-left transition hover:border-[#c9afff]/40 hover:bg-[#191622] md:flex-col md:items-center md:p-5 md:text-center"
+                className="ink-card group flex flex-row items-center gap-3.5 rounded-3xl p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#d3b8ff]/45 md:flex-col md:items-center md:p-5 md:text-center"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#f5f0ff]/[0.11] bg-[#0c0b10] text-[#c9afff] transition group-hover:border-[#c9afff]/45 group-hover:bg-[#231b32]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#e8dcff]/[0.14] bg-[#0c081b]/80 text-[#d3b8ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition group-hover:scale-105 group-hover:border-[#d3b8ff]/50 group-hover:bg-[#271c4a]">
                   <Icon className="h-[18px] w-[18px]" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 md:justify-center">
-                    <span className="font-mono text-[10px] text-[#aaa1b7]">0{idx + 1}</span>
-                    <h3 className="truncate text-[14px] font-medium tracking-[-0.015em] text-[#fcfaff]">
+                    <span className="font-mono text-[10px] text-[#b4a7d6]">0{idx + 1}</span>
+                    <h3 className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[#fcfaff]">
                       {title}
                     </h3>
                   </div>
-                  <p className="mt-1 text-[12px] text-[#aaa1b7]">{subtitle}</p>
+                  <p className="mt-1 text-[12px] text-[#b4a7d6]">{subtitle}</p>
                 </div>
               </div>
             ))}

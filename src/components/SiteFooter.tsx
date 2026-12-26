@@ -19,24 +19,18 @@ export function SiteFooter() {
   const pathname = usePathname();
 
   return (
-    <footer className="border-t border-[#f5f0ff]/[0.09] bg-[#0c0b10]/70 py-8 backdrop-blur-sm">
+    <footer className="border-t border-[#e8dcff]/[0.1] bg-[#0c081b]/90 py-8 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <Link href="/" aria-label="Unity Home" className="shrink-0">
-              <UnityMark size={22} />
-            </Link>
-            <div>
-              <Link
-                href="/"
-                className="text-[14px] font-semibold tracking-[-0.02em] text-[#fcfaff] transition hover:text-[#c9afff]"
-              >
-                Unity
-              </Link>
-              <p className="font-mono text-[11px] text-[#aaa1b7]">
-                Built on Ink · Minting on {MINT_CHAIN.name} ({MINT_CHAIN.id})
-              </p>
-            </div>
+            <UnityMark size={24} />
+            <span className="text-[15px] font-bold tracking-[-0.02em] text-[#fcfaff]">
+              Unity
+            </span>
+            <span className="text-[#b4a7d6]/40">·</span>
+            <span className="text-[12px] text-[#b4a7d6]">
+              Glossy 3D Vinyl Identity &amp; 1,111 Collection on Ink
+            </span>
           </div>
 
           <nav
@@ -52,8 +46,8 @@ export function SiteFooter() {
                   aria-current={active ? "page" : undefined}
                   className={`transition ${
                     active
-                      ? "font-medium text-[#c9afff]"
-                      : "text-[#aaa1b7] hover:text-[#fcfaff]"
+                      ? "font-semibold text-[#d3b8ff]"
+                      : "text-[#b4a7d6] hover:text-[#fcfaff]"
                   }`}
                 >
                   {label}
@@ -63,13 +57,13 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[#f5f0ff]/[0.07] pt-4 font-mono text-[11px] text-[#aaa1b7]">
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[#e8dcff]/[0.08] pt-4 font-mono text-[11px] text-[#b4a7d6]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               href={INK_MAINNET.blockExplorerUrls[0]}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 transition hover:text-[#c9afff]"
+              className="inline-flex items-center gap-1 transition hover:text-[#d3b8ff]"
             >
               Ink Explorer <ArrowUpRight className="h-3 w-3" />
             </a>
@@ -79,14 +73,14 @@ export function SiteFooter() {
                 href={MINT_CHAIN.blockExplorerUrls[0]}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 transition hover:text-[#c9afff]"
+                className="inline-flex items-center gap-1 transition hover:text-[#d3b8ff]"
               >
                 {MINT_CHAIN.name} Explorer <ArrowUpRight className="h-3 w-3" />
               </a>
             )}
           </div>
 
-          <Link href="/docs" className="transition hover:text-[#c9afff]">
+          <Link href="/docs" className="transition hover:text-[#d3b8ff]">
             Verified contracts &amp; scoring in Docs →
           </Link>
         </div>
