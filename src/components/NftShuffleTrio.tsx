@@ -6,7 +6,10 @@ import { SHOWCASE_TOKENS } from "@/data/collection-showcase";
 
 const TOKENS = SHOWCASE_TOKENS;
 const N = TOKENS.length;
-const STEP_MS = 210;
+/** Each card holds its NFT for a full 600ms. */
+const DWELL_MS = 600;
+/** The three cards swap one after another, 200ms apart. */
+const STAGGER_MS = 200;
 const SLOT_OFFSETS = [0, 5, 11];
 
 const TIER_COLOR: Record<string, string> = {
@@ -22,25 +25,29 @@ function pad(id: number) {
 }
 
 /**
- * Three fanned NFT cards that rapidly shuffle through all showcase PFPs.
- * Slots are offset so the three visible PFPs are always distinct.
+ * Three fanned NFT cards that shuffle through all showcase PFPs.
+ * Each card shows every NFT fully for ~600ms; the cards swap in turn every ~200ms.
+ * Slot steps differ by at most 1, and the offsets (0, 5, 11) keep all three distinct.
  */
 export function NftShuffleTrio() {
-  const [tick, setTick] = useState(0);
+  const [steps, setSteps] = useState<[number, number, number]>([0, 0, 0]);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
+  const decodedRef = useRef<HTMLImageElement[]>([]);
 
-  // Preload + decode every showcase image so swaps never flash blank.
+  // Preload + decode every showcase image so swaps never flash a half-painted frame.
   useEffect(() => {
     let cancelled = false;
     const loads = TOKENS.map(
       (t) =>
         new Promise<void>((resolve) => {
           const img = new Image();
+          img.decoding = "async";
           img.src = t.image;
+          decodedRef.current.push(img);
           if (img.decode) {
             img.decode().then(() => resolve()).catch(() => resolve());
           } else {
@@ -64,30 +71,32 @@ export function NftShuffleTrio() {
 
   useEffect(() => {
     if (!ready || reduced) return;
+    let cursor = 0;
     const id = window.setInterval(() => {
-      if (!pausedRef.current) setTick((t) => t + 1);
-    }, STEP_MS);
+      if (pausedRef.current) return;
+      const slot = cursor % 3;
+      cursor += 1;
+      setSteps((prev) => {
+        const next: [number, number, number] = [prev[0], prev[1], prev[2]];
+        next[slot] = prev[slot] + 1;
+        return next;
+      });
+    }, STAGGER_MS);
     return () => window.clearInterval(id);
   }, [ready, reduced]);
 
   const slots = [
     {
       wrap: "group relative z-10 -mr-12 w-[126px] -rotate-[10deg] translate-y-4 rounded-3xl border border-[#e8dcff]/[0.18] bg-[#140e2b]/90 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_50px_rgba(7,3,22,0.75)] transition-all duration-300 hover:z-30 hover:-translate-y-2 hover:-rotate-[5deg] hover:border-[#d3b8ff]/55 sm:-mr-16 sm:w-[198px]",
-      imgWrap: "overflow-hidden rounded-2xl",
       badge: "mt-2 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#b4a7d6]",
-      pad: "",
     },
     {
       wrap: "group relative z-20 w-[152px] -translate-y-2 rounded-3xl border border-[#d3b8ff]/45 bg-[#140e2b]/95 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_28px_72px_rgba(155,109,255,0.34)] transition-all duration-300 hover:-translate-y-5 hover:border-[#d3b8ff]/80 sm:w-[228px]",
-      imgWrap: "overflow-hidden rounded-2xl",
       badge: "mt-2.5 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#e6deff]",
-      pad: "",
     },
     {
       wrap: "group relative z-10 -ml-12 w-[126px] rotate-[10deg] translate-y-4 rounded-3xl border border-[#e8dcff]/[0.18] bg-[#140e2b]/90 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_50px_rgba(7,3,22,0.75)] transition-all duration-300 hover:z-30 hover:-translate-y-2 hover:rotate-[5deg] hover:border-[#d3b8ff]/55 sm:-ml-16 sm:w-[198px]",
-      imgWrap: "overflow-hidden rounded-2xl",
       badge: "mt-2 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#b4a7d6]",
-      pad: "",
     },
   ];
 
@@ -97,7 +106,7 @@ export function NftShuffleTrio() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       data-nft-shuffle="true"
-      data-shuffle-tick={tick}
+      data-shuffle-dwell={DWELL_MS}
     >
       {/* Hidden preload stack keeps decoded bitmaps warm */}
       <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
@@ -108,7 +117,7 @@ export function NftShuffleTrio() {
       </div>
 
       {slots.map((slot, i) => {
-        const token = TOKENS[(tick + SLOT_OFFSETS[i]) % N];
+        const token = TOKENS[(steps[i] + SLOT_OFFSETS[i]) % N];
         return (
           <Link
             key={i}
@@ -118,15 +127,26 @@ export function NftShuffleTrio() {
             data-shuffle-slot={i}
             data-token-id={token.tokenId}
           >
-            <div className={slot.imgWrap}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                key={token.tokenId}
-                src={token.image}
-                alt={`Unity #${token.tokenId} · ${token.tier}`}
-                className="nft-shuffle-pop block h-auto w-full"
-                draggable={false}
-              />
+            <div className="relative overflow-hidden rounded-2xl">
+              {/* Stack every showcase image; only the active one is visible.
+                  All stay mounted and decoded, so a swap never paints a blank frame. */}
+              {TOKENS.map((t, k) => {
+                const active = k === (steps[i] + SLOT_OFFSETS[i]) % N;
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={t.tokenId}
+                    src={t.image}
+                    alt={active ? `Unity #${t.tokenId} · ${t.tier}` : ""}
+                    aria-hidden={active ? undefined : true}
+                    decoding="sync"
+                    draggable={false}
+                    className={`nft-shuffle-layer block h-auto w-full ${k === 0 ? "relative" : "absolute inset-0"} ${
+                      active ? "nft-shuffle-layer-active" : ""
+                    }`}
+                  />
+                );
+              })}
             </div>
             <div className={slot.badge}>
               <span>{token.tier}</span>
