@@ -231,3 +231,82 @@ body {
     animation: none !important;
   }
 }
+
+/* Unity is a dark-only design: opt out of browser auto/force dark inversion (Chromium Auto Dark, Mises Browser). */
+:root,
+html {
+  color-scheme: only dark;
+}
+
+/* Fallbacks for older engines without oklab() (e.g. Chromium < 111, Mises Browser).
+   Tailwind v4 emits opacity-modified hex colors as bare oklab(); these rgba() values
+   equal the same source hex + alpha, and only apply when oklab() is unsupported. */
+@supports not (color: oklab(0% 0 0)) {
+  :root {
+    --color-red-200: #ffc9c9;
+    --color-red-400: #ff6467;
+    --color-red-500: #fb2c36;
+    --color-amber-300: #ffd230;
+  }
+
+  :where(.divide-\[\#f5f0ff\]\/\[0\.06\] > :not(:last-child)) {
+    border-color: rgba(245, 240, 255, 0.06);
+  }
+
+  .border-\[\#c9afff\]\/30 { border-color: rgba(201, 175, 255, 0.3); }
+  .border-\[\#c9afff\]\/35 { border-color: rgba(201, 175, 255, 0.35); }
+  .border-\[\#c9afff\]\/40 { border-color: rgba(201, 175, 255, 0.4); }
+  .border-\[\#c9afff\]\/45 { border-color: rgba(201, 175, 255, 0.45); }
+
+  .border-\[\#f5f0ff\]\/\[0\.07\] { border-color: rgba(245, 240, 255, 0.07); }
+  .border-\[\#f5f0ff\]\/\[0\.08\] { border-color: rgba(245, 240, 255, 0.08); }
+  .border-\[\#f5f0ff\]\/\[0\.09\] { border-color: rgba(245, 240, 255, 0.09); }
+  .border-\[\#f5f0ff\]\/\[0\.1\] { border-color: rgba(245, 240, 255, 0.1); }
+  .border-\[\#f5f0ff\]\/\[0\.11\] { border-color: rgba(245, 240, 255, 0.11); }
+  .border-\[\#f5f0ff\]\/\[0\.12\] { border-color: rgba(245, 240, 255, 0.12); }
+  .border-\[\#f5f0ff\]\/\[0\.13\] { border-color: rgba(245, 240, 255, 0.13); }
+  .border-\[\#f5f0ff\]\/\[0\.14\] { border-color: rgba(245, 240, 255, 0.14); }
+  .border-\[\#f5f0ff\]\/\[0\.16\] { border-color: rgba(245, 240, 255, 0.16); }
+
+  .bg-\[\#0c0b10\]\/45 { background-color: rgba(12, 11, 16, 0.45); }
+  .bg-\[\#0c0b10\]\/95 { background-color: rgba(12, 11, 16, 0.95); }
+  .bg-\[\#0f0e14\]\/70 { background-color: rgba(15, 14, 20, 0.7); }
+  .bg-\[\#141219\]\/85 { background-color: rgba(20, 18, 25, 0.85); }
+  .bg-\[\#141219\]\/90 { background-color: rgba(20, 18, 25, 0.9); }
+  .bg-\[\#141219\]\/95 { background-color: rgba(20, 18, 25, 0.95); }
+  .bg-\[\#aaa1b7\]\/45 { background-color: rgba(170, 161, 183, 0.45); }
+  .bg-\[\#c9afff\]\/10 { background-color: rgba(201, 175, 255, 0.1); }
+  .bg-\[\#c9afff\]\/55 { background-color: rgba(201, 175, 255, 0.55); }
+  .bg-amber-300 { background-color: #ffd230; }
+  .text-red-200 { color: #ffc9c9; }
+
+  .from-\[\#c9afff\]\/60 { --tw-gradient-from: rgba(201, 175, 255, 0.6); }
+  .via-\[\#c9afff\]\/30 { --tw-gradient-via: rgba(201, 175, 255, 0.3); }
+  .to-\[\#f5f0ff\]\/10 { --tw-gradient-to: rgba(245, 240, 255, 0.1); }
+
+  .text-\[\#aaa1b7\]\/70 { color: rgba(170, 161, 183, 0.7); }
+  .placeholder-\[\#aaa1b7\]\/65::placeholder { color: rgba(170, 161, 183, 0.65); }
+  .placeholder-\[\#aaa1b7\]\/70::placeholder { color: rgba(170, 161, 183, 0.7); }
+  .placeholder-\[\#aaa1b7\]\/75::placeholder { color: rgba(170, 161, 183, 0.75); }
+
+  :is(:where(.group):hover .group-hover\:border-\[\#c9afff\]\/45) {
+    border-color: rgba(201, 175, 255, 0.45);
+  }
+  .hover\:border-\[\#c9afff\]\/40:hover { border-color: rgba(201, 175, 255, 0.4); }
+  .hover\:border-\[\#c9afff\]\/45:hover { border-color: rgba(201, 175, 255, 0.45); }
+  .hover\:border-\[\#c9afff\]\/75:hover { border-color: rgba(201, 175, 255, 0.75); }
+  .hover\:bg-\[\#1d1925\]\/80:hover { background-color: rgba(29, 25, 37, 0.8); }
+  .focus\:border-\[\#c9afff\]\/60:focus { border-color: rgba(201, 175, 255, 0.6); }
+  .focus\:border-\[\#c9afff\]\/65:focus { border-color: rgba(201, 175, 255, 0.65); }
+
+  /* Tailwind v4 gradient directions interpolate "in oklab"; older engines drop the whole
+     linear-gradient(), so reset the direction variable to a plain direction there. */
+  .bg-gradient-to-t { --tw-gradient-position: to top; }
+  .bg-gradient-to-tr { --tw-gradient-position: to top right; }
+  .bg-gradient-to-r { --tw-gradient-position: to right; }
+  .bg-gradient-to-br { --tw-gradient-position: to bottom right; }
+  .bg-gradient-to-b { --tw-gradient-position: to bottom; }
+  .bg-gradient-to-bl { --tw-gradient-position: to bottom left; }
+  .bg-gradient-to-l { --tw-gradient-position: to left; }
+  .bg-gradient-to-tl { --tw-gradient-position: to top left; }
+}
