@@ -20,6 +20,7 @@ import {
   MINT_CHAIN,
 } from "@/lib/contracts";
 import { CollectionShowcase } from "@/components/CollectionShowcase";
+import { CollectionGallery } from "@/components/CollectionGallery";
 import {
   buildStatsHref,
   useUnity,
@@ -112,6 +113,8 @@ export function CollectionWorkspace() {
   return (
     <>
       <CollectionShowcase variant="hero" />
+
+      <CollectionGallery />
 
       {/* Stats-NFT-Gated Mint & Wallet Eligibility Check */}
       <section className="border-t border-[#f5f0ff]/[0.07] py-14 sm:py-20">

@@ -3,7 +3,6 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { buildUnityCollectionSvg } from "@/lib/svg-preview";
 import { useUnity } from "@/components/UnityProvider";
 
 interface CollectionShowcaseProps {
@@ -20,17 +19,12 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
   } = useUnity();
 
   const cards = useMemo(() => {
-    const specs = [
-      { tokenId: 404, tier: "Builder", xHandle: "inkbuilder", label: "Builder · #404" },
-      { tokenId: 1, tier: "Genesis", xHandle: "unitygenesis", label: "Genesis · #001" },
-      { tokenId: 777, tier: "Architect", xHandle: "inkarchitect", label: "Architect · #777" },
+    // Real rendered 3D vinyl PFPs (640x640 WebP). Tiers match the token metadata.
+    return [
+      { tokenId: 267, tier: "Builder", label: "Builder · #267", src: "/collection/267.webp" },
+      { tokenId: 817, tier: "Genesis", label: "Genesis · #817", src: "/collection/817.webp" },
+      { tokenId: 3, tier: "Architect", label: "Architect · #003", src: "/collection/3.webp" },
     ];
-    return specs.map((s) => ({
-      ...s,
-      src: `data:image/svg+xml;utf8,${encodeURIComponent(
-        buildUnityCollectionSvg({ tokenId: s.tokenId, tier: s.tier, xHandle: s.xHandle })
-      )}`,
-    }));
   }, []);
 
   const mintedCount = contractsDeployed
@@ -72,7 +66,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                 </div>
                 <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[10px] text-[#aaa1b7]">
                   <span>{cards[0].tier}</span>
-                  <span className="text-[#c9afff]">#404</span>
+                  <span className="text-[#c9afff]">#267</span>
                 </div>
               </div>
 
@@ -84,7 +78,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                 </div>
                 <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10px] text-[#e2dce9]">
                   <span>{cards[1].tier}</span>
-                  <span className="text-[#c9afff]">#001</span>
+                  <span className="text-[#c9afff]">#817</span>
                 </div>
               </div>
 
@@ -96,7 +90,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                 </div>
                 <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[10px] text-[#aaa1b7]">
                   <span>{cards[2].tier}</span>
-                  <span className="text-[#c9afff]">#777</span>
+                  <span className="text-[#c9afff]">#003</span>
                 </div>
               </div>
             </div>

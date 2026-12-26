@@ -313,3 +313,54 @@ html {
   .bg-gradient-to-l { --tw-gradient-position: to left; }
   .bg-gradient-to-tl { --tw-gradient-position: to top left; }
 }
+
+/* Collection art gallery */
+@keyframes unityGalleryIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes unityModalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes unityFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.unity-gallery-card {
+  animation: unityGalleryIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 280ms ease;
+}
+.unity-gallery-card:hover,
+.unity-gallery-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: rgba(201, 175, 255, 0.55);
+  box-shadow: 0 22px 50px rgba(7, 3, 18, 0.7), 0 0 0 1px rgba(201, 175, 255, 0.18), 0 0 42px rgba(148, 103, 254, 0.22);
+}
+.unity-gallery-card img {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.unity-gallery-card:hover img,
+.unity-gallery-card:focus-visible img {
+  transform: scale(1.045);
+}
+.unity-modal-backdrop { animation: unityFadeIn 200ms ease both; }
+.unity-modal-panel { animation: unityModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .unity-gallery-card,
+  .unity-modal-backdrop,
+  .unity-modal-panel {
+    animation: none !important;
+  }
+  .unity-gallery-card,
+  .unity-gallery-card img {
+    transition: none !important;
+  }
+  .unity-gallery-card:hover,
+  .unity-gallery-card:focus-visible,
+  .unity-gallery-card:hover img,
+  .unity-gallery-card:focus-visible img {
+    transform: none;
+  }
+}
