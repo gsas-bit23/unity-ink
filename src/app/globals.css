@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #07060d;
+  --bg-panel: #0e0b19;
+  --ink-purple: #7132f5;
+  --ink-violet: #9b6bff;
+  --border-subtle: rgba(113, 50, 245, 0.24);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: #f4f4f5;
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 12% -5%, rgba(113, 50, 245, 0.22), transparent 60%),
+    radial-gradient(700px 420px at 88% 5%, rgba(155, 107, 255, 0.14), transparent 60%),
+    #07060d;
+  min-height: 100vh;
+}
+
+.ink-card {
+  background: linear-gradient(180deg, rgba(19, 15, 34, 0.92) 0%, rgba(11, 9, 20, 0.96) 100%);
+  border: 1px solid rgba(113, 50, 245, 0.24);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.ink-glow-btn {
+  background: linear-gradient(90deg, #7132f5 0%, #9b6bff 100%);
+  box-shadow: 0 8px 28px rgba(113, 50, 245, 0.35);
+}
+
+.ink-glow-btn:hover {
+  filter: brightness(1.08);
+}
