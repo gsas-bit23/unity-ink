@@ -1,15 +1,24 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { buildUnityCollectionSvg } from "@/lib/svg-preview";
-import type { MintStateSnapshot } from "@/components/LookupWorkspace";
+import { useUnity } from "@/components/UnityProvider";
 
 interface CollectionShowcaseProps {
-  mintState: MintStateSnapshot;
+  variant?: "preview" | "hero";
 }
 
-export function CollectionShowcase({ mintState }: CollectionShowcaseProps) {
+export function CollectionShowcase({ variant = "preview" }: CollectionShowcaseProps) {
+  const {
+    contractsDeployed,
+    unityTotalMinted,
+    effectiveHasStats,
+    effectiveHasUnity,
+    simUnityMinted,
+  } = useUnity();
+
   const cards = useMemo(() => {
     const specs = [
       { tokenId: 404, tier: "Builder", xHandle: "inkbuilder", label: "Builder · #404" },
@@ -24,17 +33,21 @@ export function CollectionShowcase({ mintState }: CollectionShowcaseProps) {
     }));
   }, []);
 
-  const mintedCount = mintState.contractsDeployed
-    ? mintState.unityTotalMinted
-    : mintState.simUnityMinted
+  const mintedCount = contractsDeployed
+    ? unityTotalMinted
+    : simUnityMinted
       ? 1
       : 0;
   const pct = Math.min(100, (mintedCount / 1111) * 100);
+  const isHero = variant === "hero";
 
   return (
     <section
-      id="collection"
-      className="border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
+      className={
+        isHero
+          ? "pt-12 pb-10 sm:pt-16 sm:pb-14"
+          : "border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
+      }
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
@@ -94,10 +107,17 @@ export function CollectionShowcase({ mintState }: CollectionShowcaseProps) {
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
               1,111 Onchain Supply
             </p>
-            <h2 className="section-display mt-3 text-[#fcfaff]">
-              One collection for{" "}
-              <span className="text-[#c9afff]">the Ink community.</span>
-            </h2>
+            {isHero ? (
+              <h1 className="hero-display mt-3 text-[#fcfaff]">
+                One collection for{" "}
+                <span className="text-[#c9afff]">the Ink community.</span>
+              </h1>
+            ) : (
+              <h2 className="section-display mt-3 text-[#fcfaff]">
+                One collection for{" "}
+                <span className="text-[#c9afff]">the Ink community.</span>
+              </h2>
+            )}
 
             <p className="mt-5 max-w-[520px] text-[15px] leading-[1.68] text-[#aaa1b7] sm:text-[16px]">
               Strictly capped at <span className="text-[#e2dce9]">1,111 generative onchain pieces</span> and gated
@@ -130,23 +150,25 @@ export function CollectionShowcase({ mintState }: CollectionShowcaseProps) {
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-5">
-              <a
-                href="#mint-controls"
-                className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3"
-              >
-                {mintState.effectiveHasUnity
-                  ? "View your Unity NFT"
-                  : mintState.effectiveHasStats
-                    ? "Mint Unity NFT"
-                    : "Unlock with Stats NFT"}
-                <ArrowRight className="h-4 w-4" />
-              </a>
+            {!isHero && (
+              <div className="mt-7 flex flex-wrap items-center gap-5">
+                <Link
+                  href="/collection"
+                  className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3"
+                >
+                  {effectiveHasUnity
+                    ? "View your Unity NFT"
+                    : effectiveHasStats
+                      ? "Mint Unity NFT"
+                      : "Explore 1,111 Collection"}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
 
-              <a href="#leaderboard" className="ins-link-secondary">
-                Browse Ink leaderboard
-              </a>
-            </div>
+                <Link href="/leaderboard" className="ins-link-secondary">
+                  Browse Ink leaderboard
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

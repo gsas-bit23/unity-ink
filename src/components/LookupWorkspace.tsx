@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Search,
   Sparkles,
@@ -13,56 +14,52 @@ import {
   AlertCircle,
   ExternalLink,
   Layers,
+  ArrowRight,
 } from "lucide-react";
-import { createPublicClient, createWalletClient, custom, http, isAddress } from "viem";
+import { isAddress } from "viem";
 import type { XLookupResult } from "@/lib/x-data";
 import type { OnchainStatsResult } from "@/lib/onchain";
 import {
   IS_SEPOLIA_MINT,
   MINT_CHAIN,
   MINT_CHAIN_LABEL,
-  STATS_NFT_ADDRESS,
-  UNITY_NFT_ADDRESS,
-  UNITY_COLLECTION_ABI,
-  UNITY_STATS_ABI,
 } from "@/lib/contracts";
 import { buildStatsNftSvg, buildUnityCollectionSvg, unityTierOf } from "@/lib/svg-preview";
-
-export interface MintStateSnapshot {
-  contractsDeployed: boolean;
-  unityTotalMinted: number;
-  effectiveHasStats: boolean;
-  effectiveHasUnity: boolean;
-  simUnityMinted: boolean;
-}
+import { useUnity } from "@/components/UnityProvider";
 
 interface LookupWorkspaceProps {
-  connectedAddress: string | null;
-  chainId: number | null;
-  selectedHandleFromBoard: { handle: string; seq: number } | null;
-  quickSearchRequest: { query: string; seq: number } | null;
-  onConnect: () => void;
-  onSwitchInk: () => void;
-  onMintStateChange?: (snapshot: MintStateSnapshot) => void;
+  initialHandle?: string | null;
+  initialAddress?: string | null;
 }
 
 const SAMPLE_HANDLES = ["ANITAONINKCTO", "Ryven2o", "OttoSuwen", "RektInk", "OG_Branxi"];
-
-const inkPublicClient = createPublicClient({
-  transport: http(MINT_CHAIN.rpcUrls[0]),
-});
+const DEFAULT_SAMPLE_HANDLE = "Ryven2o";
+const DEFAULT_SAMPLE_ADDRESS = "0x5802d509c6fc216dc25084d3fa69d4ec0f59d955";
 
 export function LookupWorkspace({
-  connectedAddress,
-  chainId,
-  selectedHandleFromBoard,
-  quickSearchRequest,
-  onConnect,
-  onSwitchInk,
-  onMintStateChange,
+  initialHandle = null,
+  initialAddress = null,
 }: LookupWorkspaceProps) {
-  const [xHandle, setXHandle] = useState("Ryven2o");
-  const [walletAddr, setWalletAddr] = useState("0x5802d509c6fc216dc25084d3fa69d4ec0f59d955");
+  const {
+    connectedAddress,
+    contractsDeployed,
+    effectiveHasStats: walletHasStats,
+    effectiveHasUnity: walletHasUnity,
+    simStatsMinted,
+    simUnityMinted,
+    unityTotalMinted,
+    mintingStep,
+    readWalletGateStatus,
+    mintStats,
+    mintUnity,
+  } = useUnity();
+
+  const [xHandle, setXHandle] = useState(
+    initialHandle ? initialHandle.trim().replace(/^@+/, "") : initialAddress ? "" : DEFAULT_SAMPLE_HANDLE
+  );
+  const [walletAddr, setWalletAddr] = useState(
+    initialAddress ? initialAddress.trim() : initialHandle ? "" : DEFAULT_SAMPLE_ADDRESS
+  );
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,19 +69,12 @@ export function LookupWorkspace({
   // Artwork toggle on right 3D card
   const [artworkTab, setArtworkTab] = useState<"stats" | "unity">("stats");
 
-  // Onchain contract state (when deployed)
-  const contractsDeployed = Boolean(STATS_NFT_ADDRESS && UNITY_NFT_ADDRESS);
-  const [hasStatsNft, setHasStatsNft] = useState(false);
-  const [hasUnityNft, setHasUnityNft] = useState(false);
-  const [unityTotalMinted, setUnityTotalMinted] = useState<number>(0);
-  const [unityMintPrice, setUnityMintPrice] = useState<bigint>(0n);
+  // Inspected wallet gate state (used only when wallet is not connected and contracts are deployed)
+  const [inspectedHasStats, setInspectedHasStats] = useState(false);
+  const [inspectedHasUnity, setInspectedHasUnity] = useState(false);
 
-  // Interactive preview simulation when contracts are not yet deployed
-  const [simStatsMinted, setSimStatsMinted] = useState(false);
-  const [simUnityMinted, setSimUnityMinted] = useState(false);
   const [txStatus, setTxStatus] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
-  const [mintingStep, setMintingStep] = useState<"stats" | "unity" | null>(null);
 
   // 3D tilt card interaction state
   const cardRef = useRef<HTMLDivElement>(null);
@@ -96,97 +86,81 @@ export function LookupWorkspace({
     active: false,
   });
 
-  useEffect(() => {
-    if (selectedHandleFromBoard) {
-      setXHandle(selectedHandleFromBoard.handle);
-      void runLookup(selectedHandleFromBoard.handle, walletAddr);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedHandleFromBoard]);
+  const prevConnectedRef = useRef<string | null>(connectedAddress);
 
+  // Sync URL query params (?handle= / ?address=) and run lookup automatically
   useEffect(() => {
-    if (!quickSearchRequest) return;
-    const raw = quickSearchRequest.query.trim();
-    if (!raw) return;
-    if (isAddress(raw)) {
-      setWalletAddr(raw);
-      void runLookup(xHandle, raw);
+    const cleanHandle = (initialHandle ?? "").trim().replace(/^@+/, "");
+    const cleanAddr = (initialAddress ?? "").trim();
+
+    if (cleanHandle && cleanAddr) {
+      setXHandle(cleanHandle);
+      setWalletAddr(cleanAddr);
+      void runLookup(cleanHandle, cleanAddr);
+    } else if (cleanHandle) {
+      const addr = connectedAddress && isAddress(connectedAddress) ? connectedAddress : "";
+      setXHandle(cleanHandle);
+      setWalletAddr(addr);
+      void runLookup(cleanHandle, addr);
+    } else if (cleanAddr) {
+      setXHandle("");
+      setWalletAddr(cleanAddr);
+      void runLookup("", cleanAddr);
     } else {
-      const clean = raw.replace(/^@+/, "");
-      setXHandle(clean);
-      void runLookup(clean, walletAddr);
+      const addr =
+        connectedAddress && isAddress(connectedAddress)
+          ? connectedAddress
+          : DEFAULT_SAMPLE_ADDRESS;
+      setXHandle(DEFAULT_SAMPLE_HANDLE);
+      setWalletAddr(addr);
+      void runLookup(DEFAULT_SAMPLE_HANDLE, addr);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quickSearchRequest]);
+  }, [initialHandle, initialAddress]);
 
+  // When a user connects or switches wallets while already on /stats, prefill their wallet
+  // unless an explicit ?address= query param is being inspected.
   useEffect(() => {
-    if (connectedAddress && isAddress(connectedAddress)) {
+    const prev = prevConnectedRef.current;
+    prevConnectedRef.current = connectedAddress;
+    if (connectedAddress && connectedAddress !== prev && isAddress(connectedAddress) && !initialAddress) {
       setWalletAddr(connectedAddress);
+      void runLookup(xHandle, connectedAddress);
     }
-  }, [connectedAddress]);
-
-  useEffect(() => {
-    void runLookup(xHandle, walletAddr);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [connectedAddress, initialAddress]);
 
+  // Read gate status for an inspected wallet when disconnected
   useEffect(() => {
-    if (!contractsDeployed) return;
-    const readContracts = async () => {
-      try {
-        const [totalMinted, price] = await Promise.all([
-          inkPublicClient.readContract({
-            address: UNITY_NFT_ADDRESS as `0x${string}`,
-            abi: UNITY_COLLECTION_ABI,
-            functionName: "totalMinted",
-          }),
-          inkPublicClient.readContract({
-            address: UNITY_NFT_ADDRESS as `0x${string}`,
-            abi: UNITY_COLLECTION_ABI,
-            functionName: "mintPrice",
-          }),
-        ]);
-        setUnityTotalMinted(Number(totalMinted));
-        setUnityMintPrice(price);
-
-        const checkAddr = connectedAddress || (isAddress(walletAddr) ? walletAddr : null);
-        if (checkAddr && isAddress(checkAddr)) {
-          const [statsBal, unityMinted] = await Promise.all([
-            inkPublicClient.readContract({
-              address: STATS_NFT_ADDRESS as `0x${string}`,
-              abi: UNITY_STATS_ABI,
-              functionName: "balanceOf",
-              args: [checkAddr as `0x${string}`],
-            }),
-            inkPublicClient.readContract({
-              address: UNITY_NFT_ADDRESS as `0x${string}`,
-              abi: UNITY_COLLECTION_ABI,
-              functionName: "hasMinted",
-              args: [checkAddr as `0x${string}`],
-            }),
-          ]);
-          setHasStatsNft(statsBal > 0n);
-          setHasUnityNft(Boolean(unityMinted));
-        }
-      } catch {
-        // ignore read failures when contracts aren't deployed on current rpc
+    if (!contractsDeployed || connectedAddress) return;
+    if (!isAddress(walletAddr)) {
+      setInspectedHasStats(false);
+      setInspectedHasUnity(false);
+      return;
+    }
+    let cancelled = false;
+    void readWalletGateStatus(walletAddr).then((gate) => {
+      if (!cancelled && gate) {
+        setInspectedHasStats(gate.hasStats);
+        setInspectedHasUnity(gate.hasUnity);
       }
-    };
-    void readContracts();
-  }, [contractsDeployed, connectedAddress, walletAddr, txHash]);
-
-  const effectiveHasStats = contractsDeployed ? hasStatsNft : simStatsMinted;
-  const effectiveHasUnity = contractsDeployed ? hasUnityNft : simUnityMinted;
-
-  useEffect(() => {
-    onMintStateChange?.({
-      contractsDeployed,
-      unityTotalMinted,
-      effectiveHasStats,
-      effectiveHasUnity,
-      simUnityMinted,
     });
-  }, [contractsDeployed, unityTotalMinted, effectiveHasStats, effectiveHasUnity, simUnityMinted, onMintStateChange]);
+    return () => {
+      cancelled = true;
+    };
+  }, [contractsDeployed, connectedAddress, walletAddr, readWalletGateStatus]);
+
+  const effectiveHasStats = contractsDeployed
+    ? connectedAddress
+      ? walletHasStats
+      : inspectedHasStats
+    : walletHasStats;
+
+  const effectiveHasUnity = contractsDeployed
+    ? connectedAddress
+      ? walletHasUnity
+      : inspectedHasUnity
+    : walletHasUnity;
 
   async function runLookup(handleInput: string, addressInput: string) {
     setError(null);
@@ -257,137 +231,19 @@ export function LookupWorkspace({
   async function handleMintStats() {
     setTxStatus(null);
     setTxHash(null);
-
-    if (!contractsDeployed) {
-      setMintingStep("stats");
-      await new Promise((r) => setTimeout(r, 650));
-      setSimStatsMinted(true);
-      setMintingStep(null);
-      setTxStatus("Preview simulation: Ink Unity Stats NFT minted! Unity 1,111 mint is now unlocked.");
-      return;
-    }
-
-    if (!connectedAddress) {
-      onConnect();
-      return;
-    }
-    if (chainId !== MINT_CHAIN.id) {
-      onSwitchInk();
-      return;
-    }
-
-    try {
-      setMintingStep("stats");
-      const eth = (window as unknown as { ethereum?: unknown }).ethereum;
-      if (!eth) throw new Error("No browser wallet found");
-
-      const nonce = await inkPublicClient.readContract({
-        address: STATS_NFT_ADDRESS as `0x${string}`,
-        abi: UNITY_STATS_ABI,
-        functionName: "nonces",
-        args: [connectedAddress as `0x${string}`],
-      });
-
-      const attestRes = await fetch("/api/attest", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          address: connectedAddress,
-          xHandle: xStats?.handle || xHandle,
-          nonce: Number(nonce),
-        }),
-      }).then((r) => r.json());
-
-      if (attestRes.error) throw new Error(attestRes.error);
-
-      const walletClient = createWalletClient({
-        transport: custom(eth as Parameters<typeof custom>[0]),
-      });
-
-      const fn = hasStatsNft ? "updateStats" : "mintStats";
-      const hash = await walletClient.writeContract({
-        account: connectedAddress as `0x${string}`,
-        chain: null,
-        address: STATS_NFT_ADDRESS as `0x${string}`,
-        abi: UNITY_STATS_ABI,
-        functionName: fn,
-        args: [
-          attestRes.payload.xHandle,
-          attestRes.payload.xGlobalRank,
-          attestRes.payload.xInkRank,
-          BigInt(attestRes.payload.xInkScore),
-          BigInt(attestRes.payload.onchainTxCount),
-          attestRes.payload.onchainScore,
-          attestRes.payload.unityPowerScore,
-          BigInt(attestRes.deadline),
-          attestRes.signature as `0x${string}`,
-        ],
-      });
-
-      setTxHash(hash);
-      setTxStatus(hasStatsNft ? `Stats NFT updated on ${MINT_CHAIN.name}!` : `Ink Unity Stats NFT minted on ${MINT_CHAIN.name}!`);
-      setHasStatsNft(true);
-    } catch (err) {
-      setTxStatus(err instanceof Error ? err.message : "Transaction cancelled or failed");
-    } finally {
-      setMintingStep(null);
-    }
+    const res = await mintStats(xStats?.handle || xHandle);
+    setTxStatus(res.status);
+    setTxHash(res.hash);
   }
 
   async function handleMintUnity() {
     setTxStatus(null);
     setTxHash(null);
-
-    if (!effectiveHasStats) {
-      setTxStatus("Mint your Ink Unity Stats NFT first to unlock the Unity 1,111 collection.");
-      return;
-    }
-
-    if (!contractsDeployed) {
-      setMintingStep("unity");
-      await new Promise((r) => setTimeout(r, 650));
-      setSimUnityMinted(true);
+    const res = await mintUnity();
+    setTxStatus(res.status);
+    setTxHash(res.hash);
+    if (res.ok) {
       setArtworkTab("unity");
-      setMintingStep(null);
-      setTxStatus(`Preview simulation: Unity #1 / 1,111 minted! Ready for ${MINT_CHAIN_LABEL} contract deployment.`);
-      return;
-    }
-
-    if (!connectedAddress) {
-      onConnect();
-      return;
-    }
-    if (chainId !== MINT_CHAIN.id) {
-      onSwitchInk();
-      return;
-    }
-
-    try {
-      setMintingStep("unity");
-      const eth = (window as unknown as { ethereum?: unknown }).ethereum;
-      if (!eth) throw new Error("No browser wallet found");
-
-      const walletClient = createWalletClient({
-        transport: custom(eth as Parameters<typeof custom>[0]),
-      });
-
-      const hash = await walletClient.writeContract({
-        account: connectedAddress as `0x${string}`,
-        chain: null,
-        address: UNITY_NFT_ADDRESS as `0x${string}`,
-        abi: UNITY_COLLECTION_ABI,
-        functionName: "mint",
-        value: unityMintPrice,
-      });
-
-      setTxHash(hash);
-      setHasUnityNft(true);
-      setArtworkTab("unity");
-      setTxStatus(`Unity NFT minted on ${MINT_CHAIN.name}! Welcome to the 1,111.`);
-    } catch (err) {
-      setTxStatus(err instanceof Error ? err.message : "Unity mint failed");
-    } finally {
-      setMintingStep(null);
     }
   }
 
@@ -409,17 +265,17 @@ export function LookupWorkspace({
   };
 
   return (
-    <section id="lookup" className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
+    <section className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
       {/* Editorial Section Heading */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
             Identity &amp; Onchain Mint
           </p>
-          <h2 className="section-display mt-3 text-[#fcfaff]">
+          <h1 className="section-display mt-3 text-[#fcfaff]">
             Your Ink identity,{" "}
             <span className="text-[#c9afff]">verified onchain.</span>
-          </h2>
+          </h1>
         </div>
 
         {/* Sample quick handles */}
@@ -472,7 +328,10 @@ export function LookupWorkspace({
               {connectedAddress && (
                 <button
                   type="button"
-                  onClick={() => setWalletAddr(connectedAddress)}
+                  onClick={() => {
+                    setWalletAddr(connectedAddress);
+                    void runLookup(xHandle, connectedAddress);
+                  }}
                   className="font-mono text-[11px] text-[#c5abff] transition hover:text-[#e8dfff]"
                 >
                   Use connected
@@ -563,11 +422,13 @@ export function LookupWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-[#c9afff]" />
-                  <h3 className="text-[16px] font-medium tracking-[-0.02em] text-[#fcfaff]">
+                  <h2 className="text-[16px] font-medium tracking-[-0.02em] text-[#fcfaff]">
                     Proof of Ink X Rank {xStats?.handle ? `(@${xStats.handle})` : ""}
-                  </h3>
+                  </h2>
                 </div>
-                <span className="font-mono text-[11px] text-[#aaa1b7]">20,373 indexed creators</span>
+                <Link href="/leaderboard" className="font-mono text-[11px] text-[#c5abff] hover:text-[#e8dfff]">
+                  20,373 indexed creators
+                </Link>
               </div>
 
               {xStats && xStats.found ? (
@@ -625,8 +486,14 @@ export function LookupWorkspace({
                 </>
               ) : (
                 <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-3 text-[13px] text-[#aaa1b7]">
-                  <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is currently unranked
-                  on Proof of Ink. You can still mint your Stats NFT with your live Ink Mainnet stats.
+                  {xStats?.query || xHandle ? (
+                    <>
+                      <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is currently
+                      unranked on Proof of Ink. You can still mint your Stats NFT with your live Ink Mainnet stats.
+                    </>
+                  ) : (
+                    "Enter an X handle above to combine your Proof of Ink rank with your Ink Mainnet activity."
+                  )}
                 </p>
               )}
             </div>
@@ -636,9 +503,9 @@ export function LookupWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Activity className="h-4 w-4 text-[#c9afff]" />
-                  <h3 className="text-[16px] font-medium tracking-[-0.02em] text-[#fcfaff]">
+                  <h2 className="text-[16px] font-medium tracking-[-0.02em] text-[#fcfaff]">
                     Ink Mainnet Onchain Activity
-                  </h3>
+                  </h2>
                 </div>
                 {onchainStats && (
                   <span className="font-mono text-[11px] text-[#c5abff]">
@@ -712,15 +579,15 @@ export function LookupWorkspace({
             </div>
 
             {/* Clean Two-Step Minting Controls */}
-            <div id="mint-controls" className="ink-card scroll-mt-24 rounded-[6px] p-5 sm:p-6">
+            <div className="ink-card rounded-[6px] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#c5abff]">
                     Two-Step Onchain Mint
                   </p>
-                  <h3 className="mt-1 text-[18px] font-medium tracking-[-0.02em] text-[#fcfaff]">
+                  <h2 className="mt-1 text-[18px] font-medium tracking-[-0.02em] text-[#fcfaff]">
                     Mint Stats NFT to unlock Unity 1,111
-                  </h3>
+                  </h2>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[11px]">
                   {IS_SEPOLIA_MINT && (
@@ -728,13 +595,16 @@ export function LookupWorkspace({
                       Ink Sepolia
                     </span>
                   )}
-                  <span className="rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-2.5 py-0.5 text-[#e2dce9]">
+                  <Link
+                    href="/collection"
+                    className="rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-2.5 py-0.5 text-[#e2dce9] transition hover:border-[#c9afff]/40 hover:text-[#c9afff]"
+                  >
                     {contractsDeployed
                       ? `${unityTotalMinted.toLocaleString()} / 1,111`
                       : simUnityMinted
                         ? "1 / 1,111 (Preview)"
                         : "0 / 1,111"}
-                  </span>
+                  </Link>
                 </div>
               </div>
 
@@ -800,6 +670,16 @@ export function LookupWorkspace({
                       : "Step 2: Mint Unity NFT"}
                   </span>
                 </button>
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#aaa1b7]">
+                <span>Want to inspect collection tiers or check another wallet&apos;s eligibility?</span>
+                <Link
+                  href="/collection"
+                  className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"
+                >
+                  Open 1,111 Collection <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
 
               {txStatus && (

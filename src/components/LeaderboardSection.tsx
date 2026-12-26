@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import type { XBoardEntry } from "@/lib/x-data";
 
@@ -15,7 +17,8 @@ interface LeaderboardResponse {
   items: XBoardEntry[];
 }
 
-export function LeaderboardSection({ onSelectHandle }: { onSelectHandle: (handle: string) => void }) {
+export function LeaderboardSection() {
+  const router = useRouter();
   const [tab, setTab] = useState<"all" | "ink">("ink");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -38,10 +41,7 @@ export function LeaderboardSection({ onSelectHandle }: { onSelectHandle: (handle
   }, [tab, query, page]);
 
   return (
-    <section
-      id="leaderboard"
-      className="border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
-    >
+    <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         {/* Header & Controls */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -49,12 +49,12 @@ export function LeaderboardSection({ onSelectHandle }: { onSelectHandle: (handle
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
               Proof of Ink Leaderboard
             </p>
-            <h2 className="section-display mt-3 text-[#fcfaff]">
+            <h1 className="section-display mt-3 text-[#fcfaff]">
               Ink community{" "}
               <span className="text-[#c9afff]">contributors.</span>
-            </h2>
+            </h1>
             <p className="mt-3 max-w-[540px] text-[14px] text-[#aaa1b7]">
-              Select any contributor to load their Proof of Ink score and preview their onchain Stats NFT.
+              Select any contributor to open their Proof of Ink score and preview their onchain Stats NFT.
             </p>
           </div>
 
@@ -129,38 +129,44 @@ export function LeaderboardSection({ onSelectHandle }: { onSelectHandle: (handle
                     </td>
                   </tr>
                 ) : data && data.items.length > 0 ? (
-                  data.items.map((row) => (
-                    <tr
-                      key={`${tab}-${row.rank}-${row.handle}`}
-                      onClick={() => {
-                        onSelectHandle(row.handle);
-                        document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="group cursor-pointer transition-colors hover:bg-[#1d1925]/80"
-                    >
-                      <td className="py-3.5 pl-5 pr-4 font-mono text-[13px] font-medium text-[#c9afff]">
-                        #{row.rank.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 pr-4 font-medium text-[#fcfaff] transition-colors group-hover:text-[#e4d6ff]">
-                        @{row.handle}
-                      </td>
-                      <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#e2dce9]">
-                        {row.inkScore.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
-                        {row.impressions.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
-                        {row.likes.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
-                        {row.posts.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 pl-2 pr-5 text-right font-mono text-[13px] text-[#aaa1b7]">
-                        {row.projectsCovered}
-                      </td>
-                    </tr>
-                  ))
+                  data.items.map((row) => {
+                    const href = `/stats?handle=${encodeURIComponent(row.handle)}`;
+                    return (
+                      <tr
+                        key={`${tab}-${row.rank}-${row.handle}`}
+                        onClick={() => router.push(href)}
+                        className="group cursor-pointer transition-colors hover:bg-[#1d1925]/80"
+                      >
+                        <td className="py-3.5 pl-5 pr-4 font-mono text-[13px] font-medium text-[#c9afff]">
+                          #{row.rank.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 pr-4 font-medium text-[#fcfaff] transition-colors group-hover:text-[#e4d6ff]">
+                          <Link
+                            href={href}
+                            onClick={(e) => e.stopPropagation()}
+                            className="hover:underline"
+                          >
+                            @{row.handle}
+                          </Link>
+                        </td>
+                        <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#e2dce9]">
+                          {row.inkScore.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
+                          {row.impressions.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
+                          {row.likes.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 pr-4 text-right font-mono text-[13px] text-[#aaa1b7]">
+                          {row.posts.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 pl-2 pr-5 text-right font-mono text-[13px] text-[#aaa1b7]">
+                          {row.projectsCovered}
+                        </td>
+                      </tr>
+                    );
+                  })
                 ) : (
                   <tr>
                     <td colSpan={7} className="py-12 text-center font-mono text-[12px] text-[#aaa1b7]">

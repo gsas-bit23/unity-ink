@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { UnityCrystalHero, UnityMark } from "@/components/UnityLogo";
 
 export function HeroSection() {
   return (
     <section
-      id="top"
       className="relative overflow-hidden bg-[#0b0611] pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24"
     >
       {/* Pure SVG Atmospheric Obsidian-Violet Horizon Landscape */}
@@ -133,21 +133,21 @@ export function HeroSection() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-6">
-              <a
-                href="#lookup"
+              <Link
+                href="/stats"
                 className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3"
               >
                 Check your stats
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
 
-              <a
-                href="#how-it-works"
+              <Link
+                href="/collection"
                 className="ins-link-secondary inline-flex items-center gap-1.5"
               >
-                How it works
+                Explore 1,111 collection
                 <ArrowRight className="h-3.5 w-3.5" />
-              </a>
+              </Link>
             </div>
           </div>
 

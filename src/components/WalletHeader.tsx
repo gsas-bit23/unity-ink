@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Wallet,
   Search,
@@ -8,42 +10,28 @@ import {
   Fingerprint,
   Layers,
   Trophy,
-  Waypoints,
   ArrowUpRight,
   AlertTriangle,
 } from "lucide-react";
 import { INK_MAINNET, IS_SEPOLIA_MINT, MINT_CHAIN } from "@/lib/contracts";
 import { UnityMark } from "@/components/UnityLogo";
-
-interface WalletHeaderProps {
-  connectedAddress: string | null;
-  chainId: number | null;
-  connecting: boolean;
-  onConnect: () => void;
-  onSwitchInk: () => void;
-  onQuickSearch: (query: string) => void;
-}
+import { buildStatsHref, useUnity } from "@/components/UnityProvider";
 
 function shortAddr(addr: string) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 
-const RAIL_ITEMS = [
-  { href: "#top", label: "Overview", icon: Sparkles },
-  { href: "#lookup", label: "Stats & Mint", icon: Fingerprint },
-  { href: "#collection", label: "1,111 Collection", icon: Layers },
-  { href: "#how-it-works", label: "How It Works", icon: Waypoints },
-  { href: "#leaderboard", label: "Leaderboard", icon: Trophy },
+const NAV_ITEMS = [
+  { href: "/", label: "Overview", shortLabel: "Overview", icon: Sparkles },
+  { href: "/stats", label: "Stats & Mint", shortLabel: "Stats", icon: Fingerprint },
+  { href: "/collection", label: "1,111 Collection", shortLabel: "1,111", icon: Layers },
+  { href: "/leaderboard", label: "Leaderboard", shortLabel: "Ranks", icon: Trophy },
 ] as const;
 
-export function WalletHeader({
-  connectedAddress,
-  chainId,
-  connecting,
-  onConnect,
-  onSwitchInk,
-  onQuickSearch,
-}: WalletHeaderProps) {
+export function WalletHeader() {
+  const { connectedAddress, chainId, connecting, connectWallet, switchToInk } = useUnity();
+  const pathname = usePathname();
+  const router = useRouter();
   const isInk = chainId === MINT_CHAIN.id;
   const [searchValue, setSearchValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,24 +50,22 @@ export function WalletHeader({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = searchValue.trim();
-    if (!cleaned) {
-      document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    onQuickSearch(cleaned);
+    const target = buildStatsHref(searchValue);
     inputRef.current?.blur();
-    document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
+    router.push(target);
   };
+
+  const isRouteActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-[64px] border-b border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md">
-        <div className="flex h-full w-full items-center justify-between gap-3 px-4 sm:px-5">
+      <header className="sticky top-0 z-40 border-b border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md">
+        <div className="flex h-[64px] w-full items-center justify-between gap-3 px-4 sm:px-5">
           {/* Left: Unity emblem + wordmark + subtle network pill */}
           <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-            <a
-              href="#top"
+            <Link
+              href="/"
               className="group flex items-center gap-2.5 focus:outline-none"
               aria-label="Unity Home"
             >
@@ -90,7 +76,7 @@ export function WalletHeader({
               <span className="text-[16px] font-semibold tracking-[-0.03em] text-[#fcfaff]">
                 Unity
               </span>
-            </a>
+            </Link>
 
             <span className="hidden items-center gap-1.5 rounded-[4px] border border-[#f5f0ff]/[0.11] bg-[#141219] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#aaa1b7] sm:inline-flex">
               <span
@@ -130,7 +116,7 @@ export function WalletHeader({
             {connectedAddress && !isInk && (
               <button
                 type="button"
-                onClick={onSwitchInk}
+                onClick={switchToInk}
                 className="inline-flex h-[36px] items-center gap-1.5 rounded-[4px] border border-[#8e73b9] bg-[#231b32] px-2.5 text-[12px] font-medium text-[#fcfaff] transition hover:bg-[#2c223f] sm:px-3"
               >
                 <AlertTriangle className="h-3.5 w-3.5 text-[#c9afff]" />
@@ -144,7 +130,7 @@ export function WalletHeader({
             {connectedAddress ? (
               <button
                 type="button"
-                onClick={!isInk ? onSwitchInk : undefined}
+                onClick={!isInk ? switchToInk : undefined}
                 title={connectedAddress}
                 className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3 text-[13px]"
               >
@@ -160,7 +146,7 @@ export function WalletHeader({
             ) : (
               <button
                 type="button"
-                onClick={onConnect}
+                onClick={connectWallet}
                 disabled={connecting}
                 className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3.5 text-[13px] disabled:opacity-60"
               >
@@ -170,6 +156,36 @@ export function WalletHeader({
             )}
           </div>
         </div>
+
+        {/* Mobile / Tablet Route Navigation */}
+        <nav
+          aria-label="Mobile navigation"
+          className="grid grid-cols-4 border-t border-[#f5f0ff]/[0.07] bg-[#0c0b10] lg:hidden"
+        >
+          {NAV_ITEMS.map(({ href, shortLabel, label, icon: Icon }) => {
+            const active = isRouteActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center justify-center gap-1.5 border-b-2 px-1.5 py-2.5 text-[12px] font-medium transition ${
+                  active
+                    ? "border-[#c9afff] bg-[#231b32] text-[#fcfaff]"
+                    : "border-transparent text-[#aaa1b7] hover:bg-[#141219] hover:text-[#fcfaff]"
+                }`}
+              >
+                <Icon
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    active ? "text-[#c9afff]" : "text-[#aaa1b7]"
+                  }`}
+                />
+                <span className="truncate sm:hidden">{shortLabel}</span>
+                <span className="hidden truncate sm:inline">{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
       {/* Desktop Left Icon Rail */}
@@ -178,19 +194,31 @@ export function WalletHeader({
         className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[60px] flex-col items-center justify-between border-r border-[#f5f0ff]/[0.09] bg-[#0c0b10] py-4 lg:flex"
       >
         <nav className="flex flex-col items-center gap-2">
-          {RAIL_ITEMS.map(({ href, label, icon: Icon }) => (
-            <a
-              key={href}
-              href={href}
-              aria-label={label}
-              className="group relative flex h-10 w-10 items-center justify-center rounded-[4px] text-[#aaa1b7] transition hover:bg-[#1d1925] hover:text-[#fcfaff]"
-            >
-              <Icon className="h-[18px] w-[18px] transition-colors group-hover:text-[#c9afff]" />
-              <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-                {label}
-              </span>
-            </a>
-          ))}
+          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = isRouteActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                className={`group relative flex h-10 w-10 items-center justify-center rounded-[4px] border transition ${
+                  active
+                    ? "border-[#c9afff]/35 bg-[#231b32] text-[#c9afff]"
+                    : "border-transparent text-[#aaa1b7] hover:bg-[#1d1925] hover:text-[#fcfaff]"
+                }`}
+              >
+                <Icon
+                  className={`h-[18px] w-[18px] transition-colors ${
+                    active ? "text-[#c9afff]" : "group-hover:text-[#c9afff]"
+                  }`}
+                />
+                <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex flex-col items-center gap-2.5">
@@ -209,7 +237,7 @@ export function WalletHeader({
 
           <button
             type="button"
-            onClick={connectedAddress ? (!isInk ? onSwitchInk : undefined) : onConnect}
+            onClick={connectedAddress ? (!isInk ? switchToInk : undefined) : connectWallet}
             aria-label={
               connectedAddress
                 ? isInk

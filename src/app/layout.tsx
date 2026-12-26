@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { UnityShell } from "@/components/UnityShell";
 import "./globals.css";
 
 const geist = Geist({
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="color-scheme" content="only dark" />
       </head>
       <body className="bg-[#0c0b10] text-[#fcfaff] antialiased selection:bg-[#c9afff] selection:text-[#180e2d]">
-        {children}
+        <UnityShell>{children}</UnityShell>
       </body>
     </html>
   );

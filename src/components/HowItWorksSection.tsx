@@ -46,7 +46,6 @@ const BEAM_PATHS = [
 export function HowItWorksSection() {
   return (
     <section
-      id="how-it-works"
       className="relative overflow-hidden border-t border-[#f5f0ff]/[0.07] py-20 sm:py-28"
     >
       {/* Centered soft violet spotlight */}

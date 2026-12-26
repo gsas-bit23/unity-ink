@@ -1,13 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import type { XBoardEntry } from "@/lib/x-data";
 
-interface CommunityMarqueeProps {
-  onSelectHandle: (handle: string) => void;
-}
-
-export function CommunityMarquee({ onSelectHandle }: CommunityMarqueeProps) {
+export function CommunityMarquee() {
   const [creators, setCreators] = useState<XBoardEntry[]>([]);
 
   useEffect(() => {
@@ -26,11 +23,6 @@ export function CommunityMarquee({ onSelectHandle }: CommunityMarqueeProps) {
       cancelled = true;
     };
   }, []);
-
-  const handleClick = (handle: string) => {
-    onSelectHandle(handle);
-    document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <div
@@ -57,17 +49,16 @@ export function CommunityMarquee({ onSelectHandle }: CommunityMarqueeProps) {
             >
               {creators.map((c) => (
                 <React.Fragment key={`${dup}-${c.rank}-${c.handle}`}>
-                  <button
-                    type="button"
+                  <Link
+                    href={`/stats?handle=${encodeURIComponent(c.handle)}`}
                     tabIndex={dup === 1 ? -1 : 0}
-                    onClick={() => handleClick(c.handle)}
                     className="group inline-flex items-center gap-2 px-4 py-0.5 text-[13px] transition hover:text-[#fcfaff] focus:outline-none"
                   >
                     <span className="font-medium text-[#e2dce9] transition-colors group-hover:text-[#fcfaff]">
                       @{c.handle}
                     </span>
                     <span className="font-mono text-[11px] text-[#c9afff]">#{c.rank}</span>
-                  </button>
+                  </Link>
                   <span
                     aria-hidden="true"
                     className="h-1 w-1 shrink-0 rounded-full bg-[#c9afff]/55"
