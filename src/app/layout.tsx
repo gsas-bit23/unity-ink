@@ -15,15 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Unity — Inkchain Community Stats & 1,111 NFT Collection",
+  title: "Unity — Inkchain Identity, Stats Pass & 1,111 Collection",
   description:
-    "Verify your X Ink contributor rank and live Ink Mainnet onchain stats, mint your onchain Ink Unity Stats NFT, and unlock access to the 1,111-supply Unity collection.",
+    "Verify your Proof of Ink rank and live Ink Mainnet activity. Mint your Stats NFT to unlock the 1,111-supply Unity collection.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} dark`}>
+      <body className="bg-[#0c0b10] text-[#fcfaff] antialiased selection:bg-[#c9afff] selection:text-[#180e2d]">
+        {children}
+      </body>
     </html>
   );
 }

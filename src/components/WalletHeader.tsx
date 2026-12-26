@@ -1,8 +1,19 @@
 "use client";
 
-import React from "react";
-import { Wallet, ShieldCheck, ArrowUpRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Wallet,
+  Search,
+  Sparkles,
+  Fingerprint,
+  Layers,
+  Trophy,
+  Waypoints,
+  ArrowUpRight,
+  AlertTriangle,
+} from "lucide-react";
 import { INK_MAINNET, IS_SEPOLIA_MINT, MINT_CHAIN } from "@/lib/contracts";
+import { UnityMark } from "@/components/UnityLogo";
 
 interface WalletHeaderProps {
   connectedAddress: string | null;
@@ -10,11 +21,20 @@ interface WalletHeaderProps {
   connecting: boolean;
   onConnect: () => void;
   onSwitchInk: () => void;
+  onQuickSearch: (query: string) => void;
 }
 
 function shortAddr(addr: string) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
+
+const RAIL_ITEMS = [
+  { href: "#top", label: "Overview", icon: Sparkles },
+  { href: "#lookup", label: "Stats & Mint", icon: Fingerprint },
+  { href: "#collection", label: "1,111 Collection", icon: Layers },
+  { href: "#how-it-works", label: "How It Works", icon: Waypoints },
+  { href: "#leaderboard", label: "Leaderboard", icon: Trophy },
+] as const;
 
 export function WalletHeader({
   connectedAddress,
@@ -22,77 +42,202 @@ export function WalletHeader({
   connecting,
   onConnect,
   onSwitchInk,
+  onQuickSearch,
 }: WalletHeaderProps) {
   const isInk = chainId === MINT_CHAIN.id;
+  const [searchValue, setSearchValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = searchValue.trim();
+    if (!cleaned) {
+      document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    onQuickSearch(cleaned);
+    inputRef.current?.blur();
+    document.getElementById("lookup")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#2e2938] bg-[#0c0b10]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[65px] max-w-[1376px] items-center justify-between px-5 sm:px-8">
-        <a href="#top" className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#2e2938] bg-[#1d1925]">
-            <span className="text-sm font-medium text-[#c9afff]">U</span>
-          </div>
-          <div className="leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="text-[15px] font-medium tracking-[-0.02em] text-[#f5f0ff]">Unity</span>
-              <span className="rounded-[6px] border border-[#2e2938] px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-[#aaa1b7]">
-                1,111
+    <>
+      <header className="sticky top-0 z-40 h-[64px] border-b border-[#f5f0ff]/[0.09] bg-[#0c0b10]/95 backdrop-blur-md">
+        <div className="flex h-full w-full items-center justify-between gap-3 px-4 sm:px-5">
+          {/* Left: Unity emblem + wordmark + subtle network pill */}
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+            <a
+              href="#top"
+              className="group flex items-center gap-2.5 focus:outline-none"
+              aria-label="Unity Home"
+            >
+              <UnityMark
+                size={26}
+                className="shrink-0 transition-transform duration-200 group-hover:scale-105"
+              />
+              <span className="text-[16px] font-semibold tracking-[-0.03em] text-[#fcfaff]">
+                Unity
               </span>
-            </div>
-            <p className="font-mono text-[10px] tracking-wide text-[#aaa1b7]">
-              {IS_SEPOLIA_MINT ? "Ink Sepolia · 763373" : "Ink Mainnet · 57073"}
-            </p>
-          </div>
-        </a>
+            </a>
 
-        <nav className="hidden items-center gap-7 text-[14px] text-[#aaa1b7] md:flex">
-          <a href="#lookup" className="transition hover:text-[#f5f0ff]">
-            Stats &amp; Mint
-          </a>
-          <a href="#leaderboard" className="transition hover:text-[#f5f0ff]">
-            Leaderboard
-          </a>
-          <a href="#manifesto" className="transition hover:text-[#f5f0ff]">
-            Manifesto
-          </a>
+            <span className="hidden items-center gap-1.5 rounded-[4px] border border-[#f5f0ff]/[0.11] bg-[#141219] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#aaa1b7] sm:inline-flex">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  IS_SEPOLIA_MINT ? "bg-[#c9afff]" : "bg-[#9467fe]"
+                }`}
+              />
+              {IS_SEPOLIA_MINT ? "Ink Sepolia" : "Ink"}
+            </span>
+          </div>
+
+          {/* Center: Quick search bar with ⌘K */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="hidden max-w-[440px] flex-1 md:block"
+            role="search"
+            aria-label="Quick search X handle or wallet"
+          >
+            <div className="group relative flex items-center">
+              <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#aaa1b7] transition-colors group-focus-within:text-[#c9afff]" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                placeholder="Search X handle or 0x wallet..."
+                className="h-[38px] w-full rounded-[4px] border border-[#2e2938] bg-[#141219] pl-9 pr-14 text-[13px] text-[#fcfaff] placeholder-[#aaa1b7]/75 outline-none transition focus:border-[#c9afff]/60 focus:bg-[#17141f]"
+              />
+              <kbd className="pointer-events-none absolute right-2.5 inline-flex items-center gap-0.5 rounded-[3px] border border-[#f5f0ff]/[0.13] bg-[#1d1925] px-1.5 py-0.5 font-mono text-[10px] text-[#aaa1b7]">
+                ⌘K
+              </kbd>
+            </div>
+          </form>
+
+          {/* Right: Chain switch + Connect wallet */}
+          <div className="flex shrink-0 items-center gap-2">
+            {connectedAddress && !isInk && (
+              <button
+                type="button"
+                onClick={onSwitchInk}
+                className="inline-flex h-[36px] items-center gap-1.5 rounded-[4px] border border-[#8e73b9] bg-[#231b32] px-2.5 text-[12px] font-medium text-[#fcfaff] transition hover:bg-[#2c223f] sm:px-3"
+              >
+                <AlertTriangle className="h-3.5 w-3.5 text-[#c9afff]" />
+                <span className="hidden sm:inline">
+                  {IS_SEPOLIA_MINT ? "Switch to Ink Sepolia" : "Switch to Ink"}
+                </span>
+                <span className="sm:hidden">Switch</span>
+              </button>
+            )}
+
+            {connectedAddress ? (
+              <button
+                type="button"
+                onClick={!isInk ? onSwitchInk : undefined}
+                title={connectedAddress}
+                className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3 text-[13px]"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isInk ? "bg-[#c9afff] shadow-[0_0_8px_#c9afff]" : "bg-amber-300"
+                  }`}
+                />
+                <span className="font-mono text-[12px] text-[#fcfaff]">
+                  {shortAddr(connectedAddress)}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onConnect}
+                disabled={connecting}
+                className="ins-btn-raised inline-flex h-[36px] items-center gap-2 px-3.5 text-[13px] disabled:opacity-60"
+              >
+                <Wallet className="h-3.5 w-3.5 text-[#c9afff]" />
+                <span>{connecting ? "Connecting..." : "Connect wallet"}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Desktop Left Icon Rail */}
+      <aside
+        aria-label="Primary navigation"
+        className="fixed bottom-0 left-0 top-[64px] z-30 hidden w-[60px] flex-col items-center justify-between border-r border-[#f5f0ff]/[0.09] bg-[#0c0b10] py-4 lg:flex"
+      >
+        <nav className="flex flex-col items-center gap-2">
+          {RAIL_ITEMS.map(({ href, label, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              aria-label={label}
+              className="group relative flex h-10 w-10 items-center justify-center rounded-[4px] text-[#aaa1b7] transition hover:bg-[#1d1925] hover:text-[#fcfaff]"
+            >
+              <Icon className="h-[18px] w-[18px] transition-colors group-hover:text-[#c9afff]" />
+              <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                {label}
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex flex-col items-center gap-2.5">
           <a
             href={INK_MAINNET.blockExplorerUrls[0]}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 transition hover:text-[#c5abff]"
+            aria-label="Ink Explorer"
+            className="group relative flex h-10 w-10 items-center justify-center rounded-[4px] text-[#aaa1b7] transition hover:bg-[#1d1925] hover:text-[#fcfaff]"
           >
-            Explorer <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-[17px] w-[17px]" />
+            <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+              Ink Explorer
+            </span>
           </a>
-        </nav>
 
-        <div className="flex items-center gap-2">
-          {connectedAddress && !isInk && (
-            <button
-              onClick={onSwitchInk}
-              className="rounded-[8px] border border-[#8e73b9] bg-[#231b32] px-3 py-2 text-xs font-medium text-[#f5f0ff] transition hover:bg-[#211b2c]"
-            >
-              {IS_SEPOLIA_MINT ? "Switch to Ink Sepolia" : "Switch to Ink"}
-            </button>
-          )}
-
-          {connectedAddress ? (
-            <div className="flex items-center gap-2 rounded-[8px] border border-[#2e2938] bg-[#141219] px-3 py-2">
-              <span className={`h-1.5 w-1.5 rounded-full ${isInk ? "bg-[#c9afff]" : "bg-amber-300"}`} />
-              <span className="font-mono text-xs text-[#f5f0ff]">{shortAddr(connectedAddress)}</span>
-              {isInk && <ShieldCheck className="h-3.5 w-3.5 text-[#c5abff]" />}
-            </div>
-          ) : (
-            <button
-              onClick={onConnect}
-              disabled={connecting}
-              className="ink-glow-btn inline-flex items-center gap-2 rounded-[8px] px-3.5 py-2 text-sm font-medium transition disabled:opacity-60"
-            >
-              <Wallet className="h-4 w-4" />
-              {connecting ? "Connecting..." : "Connect Wallet"}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={connectedAddress ? (!isInk ? onSwitchInk : undefined) : onConnect}
+            aria-label={
+              connectedAddress
+                ? isInk
+                  ? `Connected to ${MINT_CHAIN.name}`
+                  : `Wrong network — switch to ${MINT_CHAIN.name}`
+                : "Connect wallet"
+            }
+            className="group relative flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#141219] transition hover:border-[#c9afff]/40"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                connectedAddress
+                  ? isInk
+                    ? "bg-[#c9afff] shadow-[0_0_10px_#c9afff]"
+                    : "bg-amber-300"
+                  : "bg-[#aaa1b7]/45"
+              }`}
+            />
+            <span className="pointer-events-none absolute left-[52px] z-50 whitespace-nowrap rounded-[4px] border border-[#f5f0ff]/[0.13] bg-[#141219] px-2.5 py-1 text-[12px] font-medium text-[#fcfaff] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+              {connectedAddress
+                ? isInk
+                  ? `${MINT_CHAIN.name} connected`
+                  : `Switch to ${MINT_CHAIN.name}`
+                : "Wallet disconnected"}
+            </span>
+          </button>
         </div>
-      </div>
-    </header>
+      </aside>
+    </>
   );
 }

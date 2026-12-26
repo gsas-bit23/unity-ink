@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161026"/>
+      <stop offset="100%" stop-color="#0b0611"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="16%" y1="6%" x2="86%" y2="92%">
+      <stop offset="0%" stop-color="#f3ebff"/>
+      <stop offset="55%" stop-color="#c9afff"/>
+      <stop offset="100%" stop-color="#9467fe"/>
+    </linearGradient>
+    <linearGradient id="core" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c9afff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#c9afff" stroke-opacity="0.22" stroke-width="1.2"/>
+  <g transform="translate(5.76 5.76) scale(0.82)">
+    <path d="M25.2 6.4C37.8 2.8 52.8 10.6 55.2 23.6C56.1 28.4 53.8 32.8 50.1 34.4C46.8 35.8 43.7 33.4 43.3 29.5C42.6 22.8 37.4 17.4 30.6 16.0C26.2 15.1 23.1 13.0 22.6 10.4C22.2 8.2 23.2 7.0 25.2 6.4Z" fill="url(#arc)"/>
+    <path d="M25.2 6.4C37.8 2.8 52.8 10.6 55.2 23.6C56.1 28.4 53.8 32.8 50.1 34.4C46.8 35.8 43.7 33.4 43.3 29.5C42.6 22.8 37.4 17.4 30.6 16.0C26.2 15.1 23.1 13.0 22.6 10.4C22.2 8.2 23.2 7.0 25.2 6.4Z" transform="rotate(120 32 32)" fill="url(#arc)" fill-opacity="0.88"/>
+    <path d="M25.2 6.4C37.8 2.8 52.8 10.6 55.2 23.6C56.1 28.4 53.8 32.8 50.1 34.4C46.8 35.8 43.7 33.4 43.3 29.5C42.6 22.8 37.4 17.4 30.6 16.0C26.2 15.1 23.1 13.0 22.6 10.4C22.2 8.2 23.2 7.0 25.2 6.4Z" transform="rotate(240 32 32)" fill="url(#arc)" fill-opacity="0.76"/>
+    <path d="M32 21.8C34.4 26.2 38.2 29.2 38.2 33.0C38.2 36.8 35.5 39.8 32 41.4C28.5 39.8 25.8 36.8 25.8 33.0C25.8 29.2 29.6 26.2 32 21.8Z" fill="url(#core)"/>
+  </g>
+</svg>

@@ -2,18 +2,24 @@
 
 :root {
   --bg: #0c0b10;
+  --hero-bg: #0b0611;
+  --marquee-bg: #0f0e14;
   --surface: #141219;
+  --surface-glass: rgba(20, 18, 25, 0.85);
   --raised: #1d1925;
   --hover: #211b2c;
   --line: #2e2938;
-  --hairline: rgba(245, 240, 255, 0.13);
-  --text: #f5f0ff;
+  --hairline: rgba(245, 240, 255, 0.11);
+  --hairline-subtle: rgba(245, 240, 255, 0.09);
+  --text: #fcfaff;
+  --text-body: #e2dce9;
   --muted: #aaa1b7;
   --lilac: #c9afff;
-  --lilac-hover: #dfcfff;
+  --lilac-hover: #e4d6ff;
+  --lilac-link: #c5abff;
+  --lilac-link-hover: #e8dfff;
   --ink-on-lilac: #180e2d;
   --violet: #9467fe;
-  --violet-soft: #c5abff;
   --selected: #231b32;
   --selected-border: #8e73b9;
 }
@@ -33,7 +39,9 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: clip;
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
@@ -45,51 +53,181 @@ body {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* Signature INS surfaces */
 .ink-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(245, 240, 255, 0.03) inset;
+  background: var(--surface-glass);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 0 rgba(245, 240, 255, 0.035) inset;
 }
 
-.ink-glow-btn {
+/* Signature INS crisp buttons */
+.ins-btn-primary {
   background: var(--lilac);
   color: var(--ink-on-lilac);
-  box-shadow: none;
+  border-radius: 4px;
+  font-weight: 570;
+  font-size: 15px;
+  line-height: 1.25;
+  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 
-.ink-glow-btn:hover {
+.ins-btn-primary:hover:not(:disabled) {
   background: var(--lilac-hover);
-  filter: none;
 }
 
+.ins-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.ins-btn-raised {
+  background: var(--raised);
+  border: 1px solid rgba(245, 240, 255, 0.2);
+  color: var(--text);
+  border-radius: 4px;
+  font-weight: 520;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ins-btn-raised:hover:not(:disabled) {
+  background: #252030;
+  border-color: rgba(245, 240, 255, 0.3);
+}
+
+.ins-link-secondary {
+  color: var(--lilac-link);
+  font-weight: 520;
+  font-size: 14px;
+  transition: color 150ms ease;
+}
+
+.ins-link-secondary:hover {
+  color: var(--lilac-link-hover);
+}
+
+/* Editorial Display Typography */
 .hero-display {
-  font-size: clamp(34px, 4.2vw, 64px);
+  font-size: clamp(40px, 5.4vw, 72px);
   line-height: 1.02;
   letter-spacing: -0.045em;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.art-frame {
-  position: relative;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  padding: 10px;
-  box-shadow: 0 18px 40px #09031552;
+.section-display {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 580;
 }
 
-.art-frame::before {
-  content: "";
-  position: absolute;
-  inset: 18% 12% auto;
-  height: 55%;
-  border-radius: 999px;
-  background: radial-gradient(closest-side, rgba(148, 103, 254, 0.28), transparent 72%);
-  filter: blur(18px);
-  pointer-events: none;
+/* Floating crystalline levitation */
+@keyframes unityFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-.art-frame img {
-  position: relative;
-  z-index: 1;
+@keyframes unityReflectionPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scaleX(0.92);
+  }
+}
+
+.unity-float {
+  animation: unityFloat 6.2s ease-in-out infinite;
+}
+
+.unity-reflection {
+  animation: unityReflectionPulse 6.2s ease-in-out infinite;
+}
+
+/* Infinite community marquee */
+@keyframes unityMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.unity-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: unityMarquee 48s linear infinite;
+}
+
+.unity-marquee-container:hover .unity-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Node-beam animated lavender energy pulses */
+@keyframes unityBeamPulse {
+  0% {
+    stroke-dashoffset: 340;
+  }
+  100% {
+    stroke-dashoffset: -340;
+  }
+}
+
+.unity-beam-pulse {
+  stroke-dasharray: 56 284;
+  animation: unityBeamPulse 3.4s linear infinite;
+}
+
+.unity-beam-pulse-delay-1 {
+  animation-delay: -0.65s;
+}
+
+.unity-beam-pulse-delay-2 {
+  animation-delay: -1.35s;
+}
+
+.unity-beam-pulse-delay-3 {
+  animation-delay: -2.05s;
+}
+
+.unity-beam-pulse-delay-4 {
+  animation-delay: -2.75s;
+}
+
+/* Subtle water shimmer in hero horizon */
+@keyframes unityWaterShimmer {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scaleX(1.06);
+  }
+}
+
+.unity-water-shimmer {
+  transform-origin: center;
+  animation: unityWaterShimmer 5.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .unity-float,
+  .unity-reflection,
+  .unity-marquee-track,
+  .unity-beam-pulse,
+  .unity-water-shimmer {
+    animation: none !important;
+  }
 }
