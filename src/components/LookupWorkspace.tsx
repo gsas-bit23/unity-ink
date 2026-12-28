@@ -35,8 +35,6 @@ interface LookupWorkspaceProps {
 }
 
 const SAMPLE_HANDLES = ["ANITAONINKCTO", "Ryven2o", "OttoSuwen", "RektInk", "OG_Branxi"];
-const DEFAULT_SAMPLE_HANDLE = "Ryven2o";
-const DEFAULT_SAMPLE_ADDRESS = "0x5802d509c6fc216dc25084d3fa69d4ec0f59d955";
 
 export function LookupWorkspace({
   initialHandle = null,
@@ -58,10 +56,10 @@ export function LookupWorkspace({
   } = useUnity();
 
   const [xHandle, setXHandle] = useState(
-    initialHandle ? initialHandle.trim().replace(/^@+/, "") : initialAddress ? "" : DEFAULT_SAMPLE_HANDLE
+    initialHandle ? initialHandle.trim().replace(/^@+/, "") : ""
   );
   const [walletAddr, setWalletAddr] = useState(
-    initialAddress ? initialAddress.trim() : initialHandle ? "" : DEFAULT_SAMPLE_ADDRESS
+    initialAddress ? initialAddress.trim() : ""
   );
 
   const [loading, setLoading] = useState(false);
@@ -123,12 +121,12 @@ export function LookupWorkspace({
       void runLookup("", cleanAddr);
     } else {
       const addr =
-        connectedAddress && isAddress(connectedAddress)
-          ? connectedAddress
-          : DEFAULT_SAMPLE_ADDRESS;
-      setXHandle(DEFAULT_SAMPLE_HANDLE);
+        connectedAddress && isAddress(connectedAddress) ? connectedAddress : "";
+      setXHandle("");
       setWalletAddr(addr);
-      void runLookup(DEFAULT_SAMPLE_HANDLE, addr);
+      if (addr) {
+        void runLookup("", addr);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialHandle, initialAddress]);
