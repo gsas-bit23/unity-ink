@@ -26,10 +26,12 @@ import {
 } from "@/lib/contracts";
 import { buildStatsNftSvg, buildUnityCollectionSvg, unityTierOf } from "@/lib/svg-preview";
 import { useUnity } from "@/components/UnityProvider";
+import { XVerificationPanel, type XVerificationState } from "@/components/XVerificationPanel";
 
 interface LookupWorkspaceProps {
   initialHandle?: string | null;
   initialAddress?: string | null;
+  initialXStatus?: string | null;
 }
 
 const SAMPLE_HANDLES = ["ANITAONINKCTO", "Ryven2o", "OttoSuwen", "RektInk", "OG_Branxi"];
@@ -39,6 +41,7 @@ const DEFAULT_SAMPLE_ADDRESS = "0x5802d509c6fc216dc25084d3fa69d4ec0f59d955";
 export function LookupWorkspace({
   initialHandle = null,
   initialAddress = null,
+  initialXStatus = null,
 }: LookupWorkspaceProps) {
   const {
     connectedAddress,
@@ -75,6 +78,18 @@ export function LookupWorkspace({
 
   const [txStatus, setTxStatus] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const [xVerify, setXVerify] = useState<XVerificationState>({
+    configured: true,
+    connected: false,
+    username: null,
+    bound: false,
+    boundToOtherWallet: false,
+  });
+  const autoFilledXRef = useRef(false);
+
+  const handleXStateChange = React.useCallback((next: XVerificationState) => {
+    setXVerify(next);
+  }, []);
 
   // 3D tilt card interaction state
   const cardRef = useRef<HTMLDivElement>(null);
@@ -129,6 +144,26 @@ export function LookupWorkspace({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectedAddress, initialAddress]);
+
+  // If the user just returned from X OAuth without an explicit ?handle= query, preview their own X stats.
+  useEffect(() => {
+    if (
+      initialXStatus === "connected" &&
+      !initialHandle &&
+      xVerify.connected &&
+      xVerify.username &&
+      !autoFilledXRef.current
+    ) {
+      autoFilledXRef.current = true;
+      setXHandle(xVerify.username);
+      const addr =
+        connectedAddress && isAddress(connectedAddress)
+          ? connectedAddress
+          : walletAddr;
+      void runLookup(xVerify.username, addr);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialXStatus, initialHandle, xVerify.connected, xVerify.username]);
 
   // Read gate status for an inspected wallet when disconnected
   useEffect(() => {
@@ -231,7 +266,7 @@ export function LookupWorkspace({
   async function handleMintStats() {
     setTxStatus(null);
     setTxHash(null);
-    const res = await mintStats(xStats?.handle || xHandle);
+    const res = await mintStats();
     setTxStatus(res.status);
     setTxHash(res.hash);
   }
@@ -603,13 +638,23 @@ export function LookupWorkspace({
                 </p>
               )}
 
+              <XVerificationPanel
+                initialXStatus={initialXStatus}
+                onStateChange={handleXStateChange}
+              />
+
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Step 1 */}
                 <button
                   type="button"
                   onClick={handleMintStats}
-                  disabled={mintingStep !== null || !contractsDeployed}
-                  className="ins-btn-primary flex items-center justify-center gap-2 px-5 py-3 disabled:opacity-60"
+                  disabled={
+                    mintingStep !== null ||
+                    !contractsDeployed ||
+                    !xVerify.connected ||
+                    !xVerify.bound
+                  }
+                  className="ins-btn-primary flex items-center justify-center gap-2 px-5 py-3 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {mintingStep === "stats" ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />

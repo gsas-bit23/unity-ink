@@ -37,7 +37,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: "02",
     title: "Mint your Stats NFT",
-    body: "Save your verified score into a dynamic onchain Stats NFT pass. Whenever your rank or wallet activity climbs, you can update your pass.",
+    body: "Connect your X account and link your wallet with a free signature (no transaction) so you can only mint your own stats. One X account per wallet, and you can update your Stats NFT anytime.",
     href: "/stats",
     cta: "Go to Stats & Mint",
     icon: Sparkles,

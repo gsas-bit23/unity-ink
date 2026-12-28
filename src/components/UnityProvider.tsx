@@ -53,7 +53,8 @@ export interface UnityContextValue {
   mintingStep: "stats" | "unity" | null;
   refreshContractState: () => Promise<void>;
   readWalletGateStatus: (address: string) => Promise<WalletGateStatus | null>;
-  mintStats: (xHandle: string) => Promise<MintActionResult>;
+  signPersonalMessage: (message: string) => Promise<`0x${string}`>;
+  mintStats: () => Promise<MintActionResult>;
   mintUnity: () => Promise<MintActionResult>;
 }
 
@@ -263,8 +264,28 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
   const effectiveHasStats = contractsDeployed ? hasStatsNft : simStatsMinted;
   const effectiveHasUnity = contractsDeployed ? hasUnityNft : simUnityMinted;
 
+  const signPersonalMessage = useCallback(
+    async (message: string): Promise<`0x${string}`> => {
+      const eth = getProvider();
+      if (!eth) {
+        throw new Error(`No browser wallet detected. Install MetaMask, Rabby, or Coinbase Wallet.`);
+      }
+      if (!connectedAddress || !isAddress(connectedAddress)) {
+        throw new Error("Connect your wallet first.");
+      }
+      const walletClient = createWalletClient({
+        transport: custom(eth as Parameters<typeof custom>[0]),
+      });
+      return walletClient.signMessage({
+        account: connectedAddress as `0x${string}`,
+        message,
+      });
+    },
+    [connectedAddress]
+  );
+
   const mintStats = useCallback(
-    async (xHandle: string): Promise<MintActionResult> => {
+    async (): Promise<MintActionResult> => {
       if (!contractsDeployed) {
         return {
           ok: false,
@@ -293,17 +314,32 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
           args: [connectedAddress as `0x${string}`],
         });
 
-        const attestRes = await fetch("/api/attest", {
+        const attestResponse = await fetch("/api/attest", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             address: connectedAddress,
-            xHandle,
             nonce: Number(nonce),
           }),
-        }).then((r) => r.json());
+        });
+        const attestRes = (await attestResponse.json()) as {
+          error?: string;
+          deadline?: number;
+          signature?: `0x${string}`;
+          payload?: {
+            xHandle: string;
+            xGlobalRank: number;
+            xInkRank: number;
+            xInkScore: number;
+            onchainTxCount: number;
+            onchainScore: number;
+            unityPowerScore: number;
+          };
+        };
 
-        if (attestRes.error) throw new Error(attestRes.error);
+        if (!attestResponse.ok || attestRes.error || !attestRes.payload || !attestRes.signature) {
+          throw new Error(attestRes.error || "Attestation failed");
+        }
 
         const walletClient = createWalletClient({
           transport: custom(eth as Parameters<typeof custom>[0]),
@@ -324,8 +360,8 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
             BigInt(attestRes.payload.onchainTxCount),
             attestRes.payload.onchainScore,
             attestRes.payload.unityPowerScore,
-            BigInt(attestRes.deadline),
-            attestRes.signature as `0x${string}`,
+            BigInt(attestRes.deadline ?? 0),
+            attestRes.signature,
           ],
         });
 
@@ -450,6 +486,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
       mintingStep,
       refreshContractState,
       readWalletGateStatus,
+      signPersonalMessage,
       mintStats,
       mintUnity,
     }),
@@ -471,6 +508,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
       mintingStep,
       refreshContractState,
       readWalletGateStatus,
+      signPersonalMessage,
       mintStats,
       mintUnity,
     ]
