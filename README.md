@@ -44,11 +44,15 @@ All cookies are `httpOnly`, `SameSite=Lax`, `Secure` in production, and signed w
 ### Durable Binding Storage (Supabase Postgres)
 Run [`docs/sql/unity_x_bindings.sql`](docs/sql/unity_x_bindings.sql) once in Supabase SQL Editor. It creates:
 - `public.unity_x_bindings (x_user_id text primary key, wallet text not null unique, x_username text not null, created_at timestamptz, updated_at timestamptz)` with RLS enabled and no `anon`/`authenticated` policies.
-- `public.unity_bind_x(p_x_user_id, p_wallet, p_x_username)` (`SECURITY DEFINER`, executable only by `service_role`) which atomically enforces 1:1 bindings and returns `'ok'`, `'x_taken'`, or `'wallet_taken'`, handling concurrent `unique_violation` races.
+- `public.unity_bind_x(p_x_user_id, p_wallet, p_x_username)` (`SECURITY DEFINER`, not executable by `anon`) which atomically enforces 1:1 bindings and returns `'ok'`, `'x_taken'`, or `'wallet_taken'`, handling concurrent `unique_violation` races.
+- `unity_private.unity_db_secret`, in a schema PostgREST does not expose, holding only the SHA-256 hash of the server secret `UNITY_DB_SECRET`. RLS is on and `anon` has no access.
+- `public.unity_bind_x_scoped(p_secret, p_x_user_id, p_wallet, p_x_username)` and `public.unity_get_x_binding(p_secret, p_x_user_id)`, `SECURITY DEFINER` wrappers with a fixed `search_path`. They refuse unless the hash of `p_secret` matches, and only these two are executable by `anon`.
 
-The app talks to Supabase directly over `fetch` using `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`:
-- `POST {SUPABASE_URL}/rest/v1/rpc/unity_bind_x`
-- `GET {SUPABASE_URL}/rest/v1/unity_x_bindings?x_user_id=eq.<id>`
+The app talks to Supabase over `fetch` using `SUPABASE_URL`, `SUPABASE_ANON_KEY` and the server-only `UNITY_DB_SECRET`:
+- `POST {SUPABASE_URL}/rest/v1/rpc/unity_bind_x_scoped`
+- `POST {SUPABASE_URL}/rest/v1/rpc/unity_get_x_binding`
+
+Direct reads of `public.unity_x_bindings` and calls to `public.unity_bind_x` stay closed to `anon`.
 
 If binding storage env vars are missing or the store errors, bind and attestation endpoints **fail closed** (`503`).
 
@@ -69,7 +73,8 @@ See `.env.example` for all variable names:
 - `X_SESSION_SECRET` — High-entropy secret for HMAC-SHA256 cookie signing
 - `X_REDIRECT_URI` — Optional explicit callback URL (defaults to `<origin>/api/x/callback`)
 - `SUPABASE_URL` — Supabase project URL
-- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role key (server-only)
+- `SUPABASE_ANON_KEY` — Supabase anon key (used only to call the scoped RPCs)
+- `UNITY_DB_SECRET` — Server-only shared secret checked by the scoped RPCs
 - `ATTESTATION_SIGNER_PK` — ECDSA private key matching `UnityStatsNFT.attestationSigner`
 - `NEXT_PUBLIC_STATS_NFT_ADDRESS` — Deployed `UnityStatsNFT` contract address on Ink Mainnet
 

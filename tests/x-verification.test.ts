@@ -18,6 +18,7 @@ import {
 import {
   InMemoryXBindingStore,
   SupabaseXBindingStore,
+  getXBindingStore,
   type XBindingStore,
 } from "../src/lib/x-bindings.ts";
 import { executeAttestation } from "../src/lib/attest-guard.ts";
@@ -281,16 +282,24 @@ describe("1:1 X-to-wallet binding store", () => {
     );
   });
 
-  it("calls Supabase REST RPC and table endpoints and fails closed on HTTP error", async () => {
-    const calls: Array<{ url: string; method: string; body?: string }> = [];
+  it("calls scoped Supabase RPCs with the anon key and shared secret, and fails closed", async () => {
+    const calls: Array<{ url: string; method: string; body?: string; headers?: Record<string, string> }> = [];
     const mockFetch: typeof fetch = async (input, init) => {
       const url = typeof input === "string" ? input : input.toString();
-      calls.push({ url, method: init?.method || "GET", body: init?.body as string | undefined });
-      if (url.includes("/rpc/unity_bind_x")) {
+      const headers = (init?.headers || {}) as Record<string, string>;
+      calls.push({ url, method: init?.method || "GET", body: init?.body as string | undefined, headers });
+      if (url.endsWith("/rpc/unity_bind_x_scoped")) {
         return new Response(JSON.stringify("ok"), { status: 200 });
       }
-      if (url.includes("x_user_id=eq.fail")) {
+      const body = JSON.parse(String(init?.body || "{}")) as { p_x_user_id?: string };
+      if (body.p_x_user_id === "fail") {
         return new Response("db down", { status: 500 });
+      }
+      if (body.p_x_user_id === "missing") {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      if (body.p_x_user_id === "denied") {
+        return new Response(JSON.stringify({ message: "unauthorized" }), { status: 401 });
       }
       return new Response(
         JSON.stringify([
@@ -306,18 +315,51 @@ describe("1:1 X-to-wallet binding store", () => {
 
     const store = new SupabaseXBindingStore({
       supabaseUrl: "https://example.supabase.co/",
-      serviceRoleKey: "srk_test",
+      anonKey: "anon_test",
+      dbSecret: "db_secret_test",
       fetchImpl: mockFetch,
     });
 
     assert.equal(await store.bind("x_9", WALLET_A.address, "alice"), "ok");
     const rec = await store.getByXUserId("x_9");
     assert.equal(rec?.wallet, WALLET_A.address.toLowerCase());
-    assert.equal(calls[0]?.url, "https://example.supabase.co/rest/v1/rpc/unity_bind_x");
+    assert.equal(calls[0]?.url, "https://example.supabase.co/rest/v1/rpc/unity_bind_x_scoped");
     assert.equal(calls[0]?.method, "POST");
-    assert.ok(calls[1]?.url.startsWith("https://example.supabase.co/rest/v1/unity_x_bindings?x_user_id=eq.x_9"));
+    assert.equal(calls[1]?.url, "https://example.supabase.co/rest/v1/rpc/unity_get_x_binding");
+    assert.equal(calls[1]?.method, "POST");
+    assert.equal(calls[0]?.headers?.apikey, "anon_test");
+    assert.deepEqual(JSON.parse(calls[0]?.body || "{}"), {
+      p_secret: "db_secret_test",
+      p_x_user_id: "x_9",
+      p_wallet: WALLET_A.address.toLowerCase(),
+      p_x_username: "alice",
+    });
+    assert.deepEqual(JSON.parse(calls[1]?.body || "{}"), {
+      p_secret: "db_secret_test",
+      p_x_user_id: "x_9",
+    });
+    assert.equal(await store.getByXUserId("missing"), null);
 
     await assert.rejects(() => store.getByXUserId("fail"), /lookup failed \(500\)/);
+    await assert.rejects(() => store.getByXUserId("denied"), /lookup failed \(401\)/);
+  });
+
+  it("requires SUPABASE_URL, SUPABASE_ANON_KEY and UNITY_DB_SECRET", () => {
+    assert.equal(getXBindingStore({ SUPABASE_URL: "https://example.supabase.co" }), null);
+    assert.equal(
+      getXBindingStore({
+        SUPABASE_URL: "https://example.supabase.co",
+        SUPABASE_ANON_KEY: "anon",
+      }),
+      null
+    );
+    assert.ok(
+      getXBindingStore({
+        SUPABASE_URL: "https://example.supabase.co",
+        SUPABASE_ANON_KEY: "anon",
+        UNITY_DB_SECRET: "secret",
+      })
+    );
   });
 });
 

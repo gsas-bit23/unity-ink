@@ -71,42 +71,54 @@ interface SupabaseRow {
 
 /**
  * Supabase Postgres REST API implementation of XBindingStore.
- * Uses service_role credentials and fails closed on any network/HTTP error.
+ *
+ * Uses narrowly scoped access: the public anon key plus a server-only shared
+ * secret (UNITY_DB_SECRET). Both calls go through SECURITY DEFINER RPC wrappers
+ * that refuse unless the SHA-256 hash of the secret matches the stored hash.
+ * The binding table itself is not readable or writable by anon.
+ * Fails closed on any network/HTTP error.
  */
 export class SupabaseXBindingStore implements XBindingStore {
   private readonly baseUrl: string;
-  private readonly serviceRoleKey: string;
+  private readonly anonKey: string;
+  private readonly dbSecret: string;
   private readonly fetchImpl: typeof fetch;
 
   constructor(params: {
     supabaseUrl: string;
-    serviceRoleKey: string;
+    anonKey: string;
+    dbSecret: string;
     fetchImpl?: typeof fetch;
   }) {
     this.baseUrl = params.supabaseUrl.replace(/\/+$/, "");
-    this.serviceRoleKey = params.serviceRoleKey;
+    this.anonKey = params.anonKey;
+    this.dbSecret = params.dbSecret;
     this.fetchImpl = params.fetchImpl ?? fetch;
   }
 
-  private headers(extra?: Record<string, string>): Record<string, string> {
+  private headers(): Record<string, string> {
     return {
-      apikey: this.serviceRoleKey,
-      Authorization: `Bearer ${this.serviceRoleKey}`,
+      apikey: this.anonKey,
+      Authorization: `Bearer ${this.anonKey}`,
       Accept: "application/json",
-      ...extra,
+      "Content-Type": "application/json",
     };
   }
 
-  async bind(xUserId: string, wallet: string, xUsername: string): Promise<BindResult> {
-    const res = await this.fetchImpl(`${this.baseUrl}/rest/v1/rpc/unity_bind_x`, {
+  private rpc(fn: string, args: Record<string, string>): Promise<Response> {
+    return this.fetchImpl(`${this.baseUrl}/rest/v1/rpc/${fn}`, {
       method: "POST",
-      headers: this.headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        p_x_user_id: xUserId,
-        p_wallet: wallet.trim().toLowerCase(),
-        p_x_username: xUsername,
-      }),
+      headers: this.headers(),
+      body: JSON.stringify({ p_secret: this.dbSecret, ...args }),
       signal: AbortSignal.timeout(7000),
+    });
+  }
+
+  async bind(xUserId: string, wallet: string, xUsername: string): Promise<BindResult> {
+    const res = await this.rpc("unity_bind_x_scoped", {
+      p_x_user_id: xUserId,
+      p_wallet: wallet.trim().toLowerCase(),
+      p_x_username: xUsername,
     });
 
     if (!res.ok) {
@@ -121,15 +133,7 @@ export class SupabaseXBindingStore implements XBindingStore {
   }
 
   async getByXUserId(xUserId: string): Promise<XBindingRecord | null> {
-    const url = `${this.baseUrl}/rest/v1/unity_x_bindings?x_user_id=eq.${encodeURIComponent(
-      xUserId
-    )}&select=x_user_id,wallet,x_username,created_at,updated_at&limit=1`;
-
-    const res = await this.fetchImpl(url, {
-      method: "GET",
-      headers: this.headers(),
-      signal: AbortSignal.timeout(7000),
-    });
+    const res = await this.rpc("unity_get_x_binding", { p_x_user_id: xUserId });
 
     if (!res.ok) {
       throw new Error(`Binding store lookup failed (${res.status})`);
@@ -142,6 +146,9 @@ export class SupabaseXBindingStore implements XBindingStore {
     if (rows.length === 0) return null;
 
     const row = rows[0] as SupabaseRow;
+    if (!row || typeof row.x_user_id !== "string" || typeof row.wallet !== "string") {
+      throw new Error("Unexpected response from binding store lookup");
+    }
     return {
       xUserId: row.x_user_id,
       wallet: row.wallet.toLowerCase(),
@@ -156,9 +163,10 @@ export function getXBindingStore(
   env: Record<string, string | undefined> = process.env
 ): XBindingStore | null {
   const supabaseUrl = (env.SUPABASE_URL || "").trim();
-  const serviceRoleKey = (env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  if (!supabaseUrl || !serviceRoleKey) {
+  const anonKey = (env.SUPABASE_ANON_KEY || "").trim();
+  const dbSecret = (env.UNITY_DB_SECRET || "").trim();
+  if (!supabaseUrl || !anonKey || !dbSecret) {
     return null;
   }
-  return new SupabaseXBindingStore({ supabaseUrl, serviceRoleKey });
+  return new SupabaseXBindingStore({ supabaseUrl, anonKey, dbSecret });
 }
