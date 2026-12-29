@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Unity — Inkchain Identity, Stats Pass & 1,111 Collection",
+  title: "Unity — Inkchain Stats & 1,111 Collection",
   description:
-    "Verify your Proof of Ink rank and live Ink Mainnet activity. Mint your Stats NFT to unlock the 1,111-supply Unity 3D vinyl collection.",
+    "Check your Proof of Ink rank and live Ink Mainnet activity, and explore the 1,111-supply Unity 3D vinyl collection.",
 };
 
 export const viewport: Viewport = {

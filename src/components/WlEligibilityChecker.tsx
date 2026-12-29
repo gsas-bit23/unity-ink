@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ArrowRight, CheckCircle2, ExternalLink, Search, ShieldCheck, Wallet, XCircle } from "lucide-react";
 import { isAddress } from "viem";
 import { useUnity } from "@/components/UnityProvider";
@@ -19,10 +18,8 @@ interface WlResult {
   blockNumber: number;
   collections: CollectionResult[];
   heldCollections: string[];
+  eligible?: boolean;
   phase1Eligible: boolean;
-  statsNftLive: boolean;
-  statsBalance: number | null;
-  phase2Eligible: boolean;
 }
 
 function shortAddr(addr: string) {
@@ -94,8 +91,8 @@ export function WlEligibilityChecker({
         </span>
       </div>
       <p className="mt-2 text-[13px] leading-[1.6] text-[#aaa1b7]">
-        Connect your wallet or paste any 0x address. We read your NFT balances live on Ink Mainnet to see if you
-        qualify for Phase 1 (GTD / Priority FCFS) or Phase 2 (Stats NFT FCFS).
+        Connect your wallet or paste any 0x address. We read your Top 5 Ink NFT balances live on Ink Mainnet to check
+        Phase 1 (GTD / Priority FCFS) eligibility.
       </p>
 
       <form
@@ -224,57 +221,16 @@ export function WlEligibilityChecker({
             </p>
           </div>
 
-          {/* Phase 2 */}
-          <div
-            className={`rounded-[4px] border p-3.5 ${
-              result.phase2Eligible ? "border-[#c9afff]/40 bg-[#231b32]" : "border-[#f5f0ff]/[0.08] bg-[#0c0b10]"
-            }`}
-          >
-            <div className="flex items-start gap-2">
-              {result.phase2Eligible ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#c9afff]" />
-              ) : (
-                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#aaa1b7]" />
-              )}
-              <div>
-                <div className="text-[14px] font-medium text-[#fcfaff]">
-                  {!result.statsNftLive
-                    ? "Phase 2: Stats NFT FCFS (1 WL spot)"
-                    : result.phase2Eligible
-                      ? "Phase 2: Stats NFT FCFS (1 WL spot)"
-                      : "Phase 2: Not eligible yet"}
-                </div>
-                <p className="mt-1 text-[12px] leading-[1.55] text-[#aaa1b7]">
-                  {!result.statsNftLive ? (
-                    <>
-                      Mainnet Stats NFT launching soon. Once it is live, holding a Unity Stats NFT gives this wallet 1
-                      FCFS spot in Phase 2.
-                    </>
-                  ) : result.phase2Eligible ? (
-                    <>Holds a Unity Stats NFT. This wallet gets 1 FCFS spot in Phase 2.</>
-                  ) : (
-                    <>
-                      No Unity Stats NFT on this wallet yet.{" "}
-                      <Link href="/stats" className="text-[#c5abff] hover:underline">
-                        Mint your Stats NFT
-                      </Link>
-                      .
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {!result.phase1Eligible && !result.phase2Eligible && (
+          {!result.phase1Eligible && (
             <p className="text-[12px] leading-[1.55] text-[#aaa1b7]">
-              Not on the allowlist yet. Hold at least 1 NFT from WIRED, QUOTRONS, Templars of the Storm, THINKERS_ or
-              Primordia for Phase 1, or mint a Unity Stats NFT for Phase 2.
+              Not on the Phase 1 allowlist. Hold at least 1 NFT from WIRED, QUOTRONS, Templars of the Storm, THINKERS_
+              or Primordia to qualify for 1 WL spot.
             </p>
           )}
 
           <p className="flex items-center gap-1 text-[11px] text-[#aaa1b7]">
-            Both phases are first come, first served on the OpenSea Studio Drop. <ArrowRight className="h-3 w-3" />
+            Phase 1 is first come, first served on the OpenSea Studio Drop (1 per wallet).{" "}
+            <ArrowRight className="h-3 w-3" />
           </p>
         </div>
       )}

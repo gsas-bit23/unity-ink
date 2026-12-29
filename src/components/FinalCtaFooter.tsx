@@ -41,7 +41,7 @@ export function FinalCtaBanner() {
           <span className="vinyl-gradient-text">Unity rank.</span>
         </h2>
         <p className="mx-auto mt-3 max-w-[460px] text-[15px] leading-[1.6] text-[#b4a7d6]">
-          Enter your X handle or Ink wallet to check your score and mint onchain.
+          Enter your X handle or Ink wallet to check your Proof of Ink rank and activity.
         </p>
 
         <form

@@ -54,7 +54,7 @@ export function LeaderboardSection() {
               <span className="text-[#c9afff]">contributors.</span>
             </h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#aaa1b7]">
-              <span>Select any creator to inspect their Unity score and Stats NFT.</span>
+              <span>Select any creator to inspect their Unity score and Ink stats.</span>
               <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1 text-[13px]">
                 How scoring works <ArrowRight className="h-3 w-3" />
               </Link>

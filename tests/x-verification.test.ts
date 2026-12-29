@@ -1,6 +1,5 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { encodeAbiParameters, keccak256, parseAbiParameters, verifyMessage } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   buildBindMessage,
@@ -21,7 +20,12 @@ import {
   getXBindingStore,
   type XBindingStore,
 } from "../src/lib/x-bindings.ts";
-import { executeAttestation } from "../src/lib/attest-guard.ts";
+import {
+  STATS_MINT_CLOSED_ERROR,
+  STATS_MINT_CLOSED_STATUS,
+  executeAttestation,
+} from "../src/lib/attest-guard.ts";
+import { buildStatsNftSvg } from "../src/lib/svg-preview.ts";
 import type { XLookupResult } from "../src/lib/x-data.ts";
 import type { OnchainStatsResult } from "../src/lib/onchain.ts";
 
@@ -38,7 +42,6 @@ const SIGNER_PK =
 
 const WALLET_A = privateKeyToAccount(WALLET_A_PK);
 const WALLET_B = privateKeyToAccount(WALLET_B_PK);
-const ATTEST_SIGNER = privateKeyToAccount(SIGNER_PK);
 const MOCK_STATS_CONTRACT = "0xF30b9411DCaC20940B79fd0295169F36FF81F137" as const;
 
 function makeMockOnchain(address: string): OnchainStatsResult {
@@ -443,7 +446,7 @@ describe("Bind message format and wallet signature verification", () => {
   });
 });
 
-describe("Attestation guard (/api/attest logic)", () => {
+describe("Attestation guard (/api/attest closed fail-closed)", () => {
   function baseDeps(store: XBindingStore | null, overrides?: Partial<Parameters<typeof executeAttestation>[0]>) {
     return {
       xOAuthConfigured: true,
@@ -459,100 +462,7 @@ describe("Attestation guard (/api/attest logic)", () => {
     };
   }
 
-  it("rejects requests without a valid X session cookie (401)", async () => {
-    const store = new InMemoryXBindingStore();
-    const res = await executeAttestation(baseDeps(store), {
-      sessionCookie: undefined,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(res.ok, false);
-    if (!res.ok) {
-      assert.equal(res.status, 401);
-      assert.match(res.error, /Connect X first/i);
-    }
-  });
-
-  it("rejects unbound X accounts (403)", async () => {
-    const store = new InMemoryXBindingStore();
-    const now = Math.floor(Date.now() / 1000);
-    const cookie = signXSessionCookie(
-      { xUserId: "u_1", username: "VerifiedUser", iat: now, exp: now + 1800 },
-      TEST_SECRET
-    );
-    const res = await executeAttestation(baseDeps(store), {
-      sessionCookie: cookie,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(res.ok, false);
-    if (!res.ok) {
-      assert.equal(res.status, 403);
-    }
-  });
-
-  it("rejects when X account is bound to a different wallet (403)", async () => {
-    const store = new InMemoryXBindingStore();
-    await store.bind("u_1", WALLET_B.address, "VerifiedUser");
-    const now = Math.floor(Date.now() / 1000);
-    const cookie = signXSessionCookie(
-      { xUserId: "u_1", username: "VerifiedUser", iat: now, exp: now + 1800 },
-      TEST_SECRET
-    );
-    const res = await executeAttestation(baseDeps(store), {
-      sessionCookie: cookie,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(res.ok, false);
-    if (!res.ok) {
-      assert.equal(res.status, 403);
-    }
-  });
-
-  it("fails closed (503) when signing key, contract, X OAuth, or binding store is missing or errors", async () => {
-    const store = new InMemoryXBindingStore();
-    await store.bind("u_1", WALLET_A.address, "VerifiedUser");
-    const now = Math.floor(Date.now() / 1000);
-    const cookie = signXSessionCookie(
-      { xUserId: "u_1", username: "VerifiedUser", iat: now, exp: now + 1800 },
-      TEST_SECRET
-    );
-
-    const noSigner = await executeAttestation(baseDeps(store, { attestationSignerPk: "" }), {
-      sessionCookie: cookie,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(noSigner.ok, false);
-    if (!noSigner.ok) assert.equal(noSigner.status, 503);
-
-    const noStore = await executeAttestation(baseDeps(null), {
-      sessionCookie: cookie,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(noStore.ok, false);
-    if (!noStore.ok) assert.equal(noStore.status, 503);
-
-    const brokenStore: XBindingStore = {
-      bind: async () => {
-        throw new Error("boom");
-      },
-      getByXUserId: async () => {
-        throw new Error("db unreachable");
-      },
-    };
-    const storeErr = await executeAttestation(baseDeps(brokenStore), {
-      sessionCookie: cookie,
-      address: WALLET_A.address,
-      nonce: 0,
-    });
-    assert.equal(storeErr.ok, false);
-    if (!storeErr.ok) assert.equal(storeErr.status, 503);
-  });
-
-  it("signs stats using ONLY the verified session username and produces a valid contract digest signature", async () => {
+  it("always fails closed with 410 'Stats NFT minting is closed' even with a valid session, binding, and signer", async () => {
     const store = new InMemoryXBindingStore();
     await store.bind("u_1", WALLET_A.address, "RealOwnerHandle");
     const now = Math.floor(Date.now() / 1000);
@@ -561,59 +471,77 @@ describe("Attestation guard (/api/attest logic)", () => {
       TEST_SECRET
     );
 
-    const lookedUpHandles: string[] = [];
+    let lookupCalled = false;
+    let onchainCalled = false;
     const res = await executeAttestation(
       baseDeps(store, {
         nowSec: now,
         lookupXHandle: (h: string) => {
-          lookedUpHandles.push(h);
+          lookupCalled = true;
           return makeMockXLookup(h);
         },
+        fetchInkOnchainStats: async (addr: string) => {
+          onchainCalled = true;
+          return makeMockOnchain(addr);
+        },
       }),
-      // Even if a caller somehow tried passing extra properties, only session.username is used
       {
         sessionCookie: cookie,
         address: WALLET_A.address,
-        nonce: 3,
-        ...({ xHandle: "StolenTopCreator" } as Record<string, unknown>),
+        nonce: 0,
       }
     );
 
-    assert.equal(res.ok, true);
-    if (res.ok) {
-      assert.equal(res.body.mode, "attested");
-      assert.deepEqual(lookedUpHandles, ["RealOwnerHandle"]);
-      assert.equal(res.body.payload.xHandle, "RealOwnerHandle");
-      assert.equal(res.body.deadline, now + 15 * 60);
-
-      // Recompute exact UnityStatsNFT.sol digest and verify ECDSA signature matches ATTEST_SIGNER
-      const expectedDigest = keccak256(
-        encodeAbiParameters(
-          parseAbiParameters(
-            "uint256, address, address, string, uint32, uint32, uint64, uint64, uint32, uint32, uint256, uint256"
-          ),
-          [
-            57073n,
-            MOCK_STATS_CONTRACT,
-            WALLET_A.address,
-            res.body.payload.xHandle,
-            res.body.payload.xGlobalRank,
-            res.body.payload.xInkRank,
-            BigInt(res.body.payload.xInkScore),
-            BigInt(res.body.payload.onchainTxCount),
-            res.body.payload.onchainScore,
-            res.body.payload.unityPowerScore,
-            3n,
-            BigInt(res.body.deadline),
-          ]
-        )
-      );
-      const validSig = await verifyMessage({
-        address: ATTEST_SIGNER.address,
-        message: { raw: expectedDigest },
-        signature: res.body.signature,
-      });
-      assert.equal(validSig, true);
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.status, STATS_MINT_CLOSED_STATUS);
+      assert.equal(res.status, 410);
+      assert.equal(res.error, STATS_MINT_CLOSED_ERROR);
+      assert.equal(res.error, "Stats NFT minting is closed");
     }
+    assert.equal(lookupCalled, false);
+    assert.equal(onchainCalled, false);
+  });
+
+  it("fails closed with 410 when unauthenticated, unconfigured, or called without arguments", async () => {
+    const unauth = await executeAttestation(baseDeps(null, { attestationSignerPk: "" }), {
+      sessionCookie: undefined,
+      address: undefined,
+      nonce: undefined,
+    });
+    assert.equal(unauth.ok, false);
+    if (!unauth.ok) {
+      assert.equal(unauth.status, 410);
+      assert.equal(unauth.error, "Stats NFT minting is closed");
+    }
+
+    const noArgs = await executeAttestation();
+    assert.equal(noArgs.ok, false);
+    if (!noArgs.ok) {
+      assert.equal(noArgs.status, 410);
+      assert.equal(noArgs.error, "Stats NFT minting is closed");
+    }
+  });
+});
+
+describe("Stats card SVG preview", () => {
+  it("preserves Mises Browser dark-only styling and removes Phase 2 / WL claims", () => {
+    const svg = buildStatsNftSvg({
+      xHandle: "Ryven2o",
+      xGlobalRank: 15,
+      xInkRank: 9,
+      xInkScore: 12345,
+      onchainTxCount: 42,
+      onchainScore: 220,
+      unityPowerScore: 630,
+    });
+
+    assert.match(svg, /color-scheme:only dark/);
+    assert.match(svg, /id="boxBg"/);
+    assert.match(svg, /#191134/);
+    assert.match(svg, /#130D28/);
+    assert.doesNotMatch(svg, /PHASE 2/i);
+    assert.doesNotMatch(svg, /FCFS/i);
+    assert.doesNotMatch(svg, /1 WL/i);
   });
 });

@@ -1,5 +1,5 @@
 import React from "react";
-import { Trophy, Activity, FileCheck2, CreditCard, Layers } from "lucide-react";
+import { Trophy, Activity, FileCheck2, ShieldCheck, Layers } from "lucide-react";
 import { UnityMark } from "@/components/UnityLogo";
 
 const NODES = [
@@ -17,19 +17,19 @@ const NODES = [
   },
   {
     title: "Unity Score",
-    subtitle: "Verified Tier",
+    subtitle: "Power & Tier",
     icon: FileCheck2,
     delayClass: "unity-beam-pulse-delay-2",
   },
   {
-    title: "Stats NFT",
-    subtitle: "Onchain Pass",
-    icon: CreditCard,
+    title: "Top 5 Holders",
+    subtitle: "WL Eligibility",
+    icon: ShieldCheck,
     delayClass: "unity-beam-pulse-delay-3",
   },
   {
     title: "1,111 Unity",
-    subtitle: "2-Phase Mint",
+    subtitle: "Ink Mainnet Drop",
     icon: Layers,
     delayClass: "unity-beam-pulse-delay-4",
   },

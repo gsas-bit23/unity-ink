@@ -9,7 +9,7 @@ import { UnityMark } from "@/components/UnityLogo";
 
 const FOOTER_ROUTES = [
   { href: "/", label: "Overview" },
-  { href: "/stats", label: "Stats & Mint" },
+  { href: "/stats", label: "Stats" },
   { href: "/collection", label: "1,111 Collection" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/docs", label: "Docs" },
@@ -81,7 +81,7 @@ export function SiteFooter() {
           </div>
 
           <Link href="/docs" className="transition hover:text-[#d3b8ff]">
-            Verified contracts &amp; scoring in Docs →
+            Scoring &amp; collection guide in Docs →
           </Link>
         </div>
       </div>

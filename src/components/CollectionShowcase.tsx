@@ -11,19 +11,9 @@ interface CollectionShowcaseProps {
 }
 
 export function CollectionShowcase({ variant = "preview" }: CollectionShowcaseProps) {
-  const {
-    contractsDeployed,
-    unityTotalMinted,
-    effectiveHasStats,
-    effectiveHasUnity,
-    simUnityMinted,
-  } = useUnity();
+  const { unityTotalMinted } = useUnity();
 
-  const mintedCount = contractsDeployed
-    ? unityTotalMinted
-    : simUnityMinted
-      ? 1
-      : 0;
+  const mintedCount = unityTotalMinted;
   const pct = Math.min(100, (mintedCount / 1111) * 100);
   const isHero = variant === "hero";
 
@@ -49,7 +39,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               }}
             />
 
-                        <NftShuffleTrio />
+            <NftShuffleTrio />
           </div>
 
           {/* Right: Editorial Copy + Live Supply Bar + Primary CTA */}
@@ -70,7 +60,8 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
             )}
 
             <p className="mt-4 max-w-[480px] text-[15px] leading-[1.6] text-[#b4a7d6] sm:text-[16px]">
-              1,111 glossy 3D vinyl drops, 1 per wallet. Phase 1 GTD (Priority FCFS) for Top 5 Ink NFT holders, Phase 2 FCFS for Unity Stats NFT holders.
+              1,111 glossy 3D vinyl drops on Ink Mainnet, 1 per wallet. Phase 1 GTD (Priority FCFS) allowlist for Top 5
+              Ink NFT holders.
             </p>
 
             {/* Live Supply Metric Card */}
@@ -101,7 +92,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
             {isHero ? (
               <div className="mt-5">
                 <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1.5">
-                  How tiers &amp; gating work
+                  How scoring &amp; allowlist work
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -111,11 +102,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                   href="/collection"
                   className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3.5"
                 >
-                  {effectiveHasUnity
-                    ? "View your Unity NFT"
-                    : effectiveHasStats
-                      ? "Check WL eligibility"
-                      : "Explore 1,111 Collection"}
+                  Explore 1,111 Collection
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 

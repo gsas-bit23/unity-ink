@@ -20,7 +20,6 @@ export function buildStatsNftSvg(params: {
   onchainScore: number;
   unityPowerScore: number;
 }): string {
-  const tokenId = params.tokenId ?? 1;
   const handle = escapeXml(params.xHandle || "inkmember");
   const tier = unityTierOf(params.unityPowerScore);
   const rankGlobal = params.xGlobalRank > 0 ? `#${params.xGlobalRank}` : "UNRANKED";
@@ -41,8 +40,8 @@ export function buildStatsNftSvg(params: {
     '<rect x="16" y="16" width="568" height="728" rx="22" fill="none" stroke="#7132F5" stroke-opacity="0.45" stroke-width="1.5"/>',
     '<circle cx="510" cy="110" r="140" fill="#7132F5" fill-opacity="0.14"/>',
     '<circle cx="90" cy="650" r="120" fill="#9B6BFF" fill-opacity="0.09"/>',
-    '<text x="44" y="68" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" letter-spacing="3">INK MAINNET // UNITY PASS</text>',
-    `<text x="556" y="68" text-anchor="end" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14">#${tokenId}</text>`,
+    '<text x="44" y="68" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" letter-spacing="3">INK MAINNET // UNITY STATS</text>',
+    '<text x="556" y="68" text-anchor="end" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14">LIVE STATS</text>',
     `<text x="44" y="128" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="36" font-weight="800">@${handle}</text>`,
     '<rect x="44" y="148" width="150" height="32" rx="16" fill="url(#ink)"/>',
     `<text x="119" y="169" text-anchor="middle" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" letter-spacing="1">${tier}</text>`,
@@ -63,8 +62,8 @@ export function buildStatsNftSvg(params: {
     '<text x="330" y="528" fill="#B7A6E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" letter-spacing="1.5">ONCHAIN TXS / SCORE</text>',
     `<text x="330" y="580" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="700">${params.onchainTxCount.toLocaleString()} / ${params.onchainScore}</text>`,
     '<line x1="44" y1="654" x2="556" y2="654" stroke="#7132F5" stroke-opacity="0.3"/>',
-    '<text x="44" y="694" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">PHASE 2 FCFS PASS</text>',
-    '<text x="556" y="694" text-anchor="end" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">1 WL / WALLET</text>',
+    '<text x="44" y="694" fill="#F8F7FF" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">UNITY STATS CARD</text>',
+    '<text x="556" y="694" text-anchor="end" fill="#9B6BFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">INK MAINNET</text>',
     "</svg>",
   ].join("");
 }

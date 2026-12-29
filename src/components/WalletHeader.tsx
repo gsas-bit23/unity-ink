@@ -24,7 +24,7 @@ function shortAddr(addr: string) {
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", shortLabel: "Overview", icon: Sparkles },
-  { href: "/stats", label: "Stats & Mint", shortLabel: "Stats", icon: Fingerprint },
+  { href: "/stats", label: "Stats", shortLabel: "Stats", icon: Fingerprint },
   { href: "/collection", label: "1,111 Collection", shortLabel: "1,111", icon: Layers },
   { href: "/leaderboard", label: "Leaderboard", shortLabel: "Ranks", icon: Trophy },
   { href: "/docs", label: "Docs", shortLabel: "Docs", icon: BookOpen },

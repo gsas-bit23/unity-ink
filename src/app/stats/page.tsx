@@ -4,9 +4,9 @@ import { StatsPageClient } from "@/components/StatsPageClient";
 import { MintPhasesSection } from "@/components/MintPhasesSection";
 
 export const metadata: Metadata = {
-  title: "Stats & Mint — Unity on Ink",
+  title: "Stats — Unity on Ink",
   description:
-    "Verify your Proof of Ink X rank and live Ink Mainnet onchain activity. Mint your Stats NFT to unlock the 1,111 Unity collection.",
+    "Check your Proof of Ink X rank, live Ink Mainnet wallet activity, and Unity Power Score.",
 };
 
 function StatsFallback() {

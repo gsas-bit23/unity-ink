@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient, fallback, getAddress, http, isAddress } from "viem";
 import { ink } from "viem/chains";
-import { MAINNET_STATS_NFT_ADDRESS } from "@/lib/contracts";
 import { BALANCE_OF_ABI, PARTNER_COLLECTIONS } from "@/lib/partnerCollections";
 
 export const dynamic = "force-dynamic";
@@ -25,27 +24,14 @@ export async function GET(req: NextRequest) {
   const address = getAddress(raw);
 
   try {
-    const statsAddress = MAINNET_STATS_NFT_ADDRESS;
     const results = await client.multicall({
       allowFailure: false,
-      contracts: [
-        ...PARTNER_COLLECTIONS.map((c) => ({
-          address: c.address,
-          abi: BALANCE_OF_ABI,
-          functionName: "balanceOf" as const,
-          args: [address] as const,
-        })),
-        ...(statsAddress
-          ? [
-              {
-                address: statsAddress,
-                abi: BALANCE_OF_ABI,
-                functionName: "balanceOf" as const,
-                args: [address] as const,
-              },
-            ]
-          : []),
-      ],
+      contracts: PARTNER_COLLECTIONS.map((c) => ({
+        address: c.address,
+        abi: BALANCE_OF_ABI,
+        functionName: "balanceOf" as const,
+        args: [address] as const,
+      })),
     });
 
     const collections = PARTNER_COLLECTIONS.map((c, i) => ({
@@ -55,7 +41,6 @@ export async function GET(req: NextRequest) {
       balance: Number(results[i] as bigint),
     }));
     const held = collections.filter((c) => c.balance > 0);
-    const statsBalance = statsAddress ? Number(results[PARTNER_COLLECTIONS.length] as bigint) : null;
     const blockNumber = await client.getBlockNumber();
 
     return NextResponse.json(
@@ -65,10 +50,8 @@ export async function GET(req: NextRequest) {
         blockNumber: Number(blockNumber),
         collections,
         heldCollections: held.map((c) => c.name),
+        eligible: held.length > 0,
         phase1Eligible: held.length > 0,
-        statsNftLive: Boolean(statsAddress),
-        statsBalance,
-        phase2Eligible: statsBalance !== null ? statsBalance > 0 : false,
       },
       { headers: { "Cache-Control": "no-store" } },
     );

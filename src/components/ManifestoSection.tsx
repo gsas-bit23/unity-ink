@@ -10,7 +10,7 @@ export function ManifestoSection() {
             The Unity Manifesto
           </span>
           <h2 className="mt-3 text-[clamp(28px,3vw,44px)] font-medium leading-[1.08] tracking-[-0.035em] text-[#f5f0ff]">
-            1,111 onchain artifacts proving the strength of the Ink community.
+            1,111 collectible pieces celebrating the strength of the Ink community.
           </h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#aaa1b7]">
             Chains don&apos;t win on throughput alone—they win on the people who show up every day, build in public,
@@ -22,20 +22,19 @@ export function ManifestoSection() {
         <div className="relative mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-6">
             <Shield className="h-5 w-5 text-[#c5abff]" />
-            <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">1. Mint your Stats pass</h3>
+            <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">1. Check your Ink stats</h3>
             <p className="mt-2 text-sm leading-relaxed text-[#aaa1b7]">
-              Lock your X Ink rank, Ink Score, and live Ink Mainnet transaction history into a 100% onchain SVG{" "}
-              <span className="font-mono text-[#f5f0ff]">UnityStatsNFT</span>. Update it anytime as your rank climbs.
+              Look up your Proof of Ink X rank, Ink Score, and live Ink Mainnet transaction history in one combined
+              Unity Power Score.
             </p>
           </div>
 
           <div className="rounded-[12px] border border-[#2e2938] bg-[#1d1925] p-6">
             <Flame className="h-5 w-5 text-[#c5abff]" />
-            <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">2. Unlock Unity (1,111)</h3>
+            <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">2. Top 5 holder allowlist</h3>
             <p className="mt-2 text-sm leading-relaxed text-[#aaa1b7]">
-              The <span className="font-mono text-[#f5f0ff]">UnityCollection</span> contract strictly enforces{" "}
-              <span className="font-mono text-[#c5abff]">statsNft.balanceOf(msg.sender) &gt; 0</span>. Only real Ink
-              community members can mint—capped forever at 1,111.
+              Wallets holding any of the Top 5 Ink NFT collections qualify for 1 Phase 1 GTD (Priority FCFS) allowlist
+              spot for the 1,111 Collection.
             </p>
           </div>
 
@@ -43,8 +42,8 @@ export function ManifestoSection() {
             <Globe2 className="h-5 w-5 text-[#c5abff]" />
             <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">3. Signal worldwide</h3>
             <p className="mt-2 text-sm leading-relaxed text-[#aaa1b7]">
-              Every Unity piece carries generative onchain harmonic rings and your origin Unity Tier directly inside
-              Ink Mainnet—a permanent banner telling the world how strong Ink really is.
+              1,111 glossy 3D vinyl drops on Ink Mainnet—a lasting banner showing the world how strong the Ink
+              community really is.
             </p>
           </div>
         </div>

@@ -163,5 +163,5 @@ function mainnetAddressOrEmpty(addr: string): `0x${string}` | "" {
 export const MAINNET_STATS_NFT_ADDRESS = mainnetAddressOrEmpty(STATS_NFT_ADDRESS);
 /** Unity Collection address on the mint chain, or "" when it is not deployed there yet. */
 export const MAINNET_UNITY_NFT_ADDRESS = mainnetAddressOrEmpty(UNITY_NFT_ADDRESS);
-/** True once the Unity Stats NFT is live on the mint chain. */
-export const STATS_NFT_LIVE = Boolean(MAINNET_STATS_NFT_ADDRESS);
+/** Unity Stats NFT minting is closed on Ink Mainnet (0 minted). */
+export const STATS_NFT_LIVE = false;

@@ -4,34 +4,22 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
-  Sparkles,
-  CheckCircle2,
-  Lock,
-  Unlock,
   Activity,
   Trophy,
   RefreshCw,
   AlertCircle,
-  ExternalLink,
-  Layers,
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
 import { isAddress } from "viem";
 import type { XLookupResult } from "@/lib/x-data";
 import type { OnchainStatsResult } from "@/lib/onchain";
-import {
-  IS_SEPOLIA_MINT,
-  MINT_CHAIN,
-} from "@/lib/contracts";
-import { buildStatsNftSvg, buildUnityCollectionSvg, unityTierOf } from "@/lib/svg-preview";
+import { buildStatsNftSvg, unityTierOf } from "@/lib/svg-preview";
 import { useUnity } from "@/components/UnityProvider";
-import { XVerificationPanel, type XVerificationState } from "@/components/XVerificationPanel";
 
 interface LookupWorkspaceProps {
   initialHandle?: string | null;
   initialAddress?: string | null;
-  initialXStatus?: string | null;
 }
 
 const SAMPLE_HANDLES = ["ANITAONINKCTO", "Ryven2o", "OttoSuwen", "RektInk", "OG_Branxi"];
@@ -39,21 +27,8 @@ const SAMPLE_HANDLES = ["ANITAONINKCTO", "Ryven2o", "OttoSuwen", "RektInk", "OG_
 export function LookupWorkspace({
   initialHandle = null,
   initialAddress = null,
-  initialXStatus = null,
 }: LookupWorkspaceProps) {
-  const {
-    connectedAddress,
-    contractsDeployed,
-    effectiveHasStats: walletHasStats,
-    effectiveHasUnity: walletHasUnity,
-    simStatsMinted,
-    simUnityMinted,
-    unityTotalMinted,
-    mintingStep,
-    readWalletGateStatus,
-    mintStats,
-    mintUnity,
-  } = useUnity();
+  const { connectedAddress } = useUnity();
 
   const [xHandle, setXHandle] = useState(
     initialHandle ? initialHandle.trim().replace(/^@+/, "") : ""
@@ -66,28 +41,6 @@ export function LookupWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [xStats, setXStats] = useState<XLookupResult | null>(null);
   const [onchainStats, setOnchainStats] = useState<OnchainStatsResult | null>(null);
-
-  // Artwork toggle on right 3D card
-  const [artworkTab, setArtworkTab] = useState<"stats" | "unity">("stats");
-
-  // Inspected wallet gate state (used only when wallet is not connected and contracts are deployed)
-  const [inspectedHasStats, setInspectedHasStats] = useState(false);
-  const [inspectedHasUnity, setInspectedHasUnity] = useState(false);
-
-  const [txStatus, setTxStatus] = useState<string | null>(null);
-  const [txHash, setTxHash] = useState<string | null>(null);
-  const [xVerify, setXVerify] = useState<XVerificationState>({
-    configured: true,
-    connected: false,
-    username: null,
-    bound: false,
-    boundToOtherWallet: false,
-  });
-  const autoFilledXRef = useRef(false);
-
-  const handleXStateChange = React.useCallback((next: XVerificationState) => {
-    setXVerify(next);
-  }, []);
 
   // 3D tilt card interaction state
   const cardRef = useRef<HTMLDivElement>(null);
@@ -143,58 +96,6 @@ export function LookupWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectedAddress, initialAddress]);
 
-  // If the user just returned from X OAuth without an explicit ?handle= query, preview their own X stats.
-  useEffect(() => {
-    if (
-      initialXStatus === "connected" &&
-      !initialHandle &&
-      xVerify.connected &&
-      xVerify.username &&
-      !autoFilledXRef.current
-    ) {
-      autoFilledXRef.current = true;
-      setXHandle(xVerify.username);
-      const addr =
-        connectedAddress && isAddress(connectedAddress)
-          ? connectedAddress
-          : walletAddr;
-      void runLookup(xVerify.username, addr);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialXStatus, initialHandle, xVerify.connected, xVerify.username]);
-
-  // Read gate status for an inspected wallet when disconnected
-  useEffect(() => {
-    if (!contractsDeployed || connectedAddress) return;
-    if (!isAddress(walletAddr)) {
-      setInspectedHasStats(false);
-      setInspectedHasUnity(false);
-      return;
-    }
-    let cancelled = false;
-    void readWalletGateStatus(walletAddr).then((gate) => {
-      if (!cancelled && gate) {
-        setInspectedHasStats(gate.hasStats);
-        setInspectedHasUnity(gate.hasUnity);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [contractsDeployed, connectedAddress, walletAddr, readWalletGateStatus]);
-
-  const effectiveHasStats = contractsDeployed
-    ? connectedAddress
-      ? walletHasStats
-      : inspectedHasStats
-    : walletHasStats;
-
-  const effectiveHasUnity = contractsDeployed
-    ? connectedAddress
-      ? walletHasUnity
-      : inspectedHasUnity
-    : walletHasUnity;
-
   async function runLookup(handleInput: string, addressInput: string) {
     setError(null);
     const cleanHandle = handleInput.trim().replace(/^@+/, "");
@@ -240,7 +141,6 @@ export function LookupWorkspace({
 
   const statsSvgDataUri = useMemo(() => {
     const svg = buildStatsNftSvg({
-      tokenId: simStatsMinted ? 1 : 42,
       xHandle: xStats?.handle || xHandle.replace(/^@+/, "") || "inkmember",
       xGlobalRank: xStats?.global?.rank ?? 0,
       xInkRank: xStats?.inkOnly?.rank ?? 0,
@@ -250,35 +150,7 @@ export function LookupWorkspace({
       unityPowerScore,
     });
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-  }, [xStats, onchainStats, xHandle, unityPowerScore, simStatsMinted]);
-
-  const unitySvgDataUri = useMemo(() => {
-    const svg = buildUnityCollectionSvg({
-      tokenId: Math.min(1111, (contractsDeployed ? unityTotalMinted : simUnityMinted ? 1 : 1) || 1),
-      tier: unityTier,
-      xHandle: xStats?.handle || xHandle.replace(/^@+/, "") || "inkmember",
-    });
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-  }, [xStats, xHandle, unityTier, contractsDeployed, unityTotalMinted, simUnityMinted]);
-
-  async function handleMintStats() {
-    setTxStatus(null);
-    setTxHash(null);
-    const res = await mintStats();
-    setTxStatus(res.status);
-    setTxHash(res.hash);
-  }
-
-  async function handleMintUnity() {
-    setTxStatus(null);
-    setTxHash(null);
-    const res = await mintUnity();
-    setTxStatus(res.status);
-    setTxHash(res.hash);
-    if (res.ok) {
-      setArtworkTab("unity");
-    }
-  }
+  }, [xStats, onchainStats, xHandle, unityPowerScore]);
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -303,14 +175,14 @@ export function LookupWorkspace({
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
-            Identity &amp; Onchain Mint
+            Identity &amp; Activity Lookup
           </p>
           <h1 className="section-display mt-3 text-[#fcfaff]">
-            Your Ink identity,{" "}
-            <span className="text-[#c9afff]">verified onchain.</span>
+            Your Ink stats,{" "}
+            <span className="text-[#c9afff]">live onchain.</span>
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#aaa1b7]">
-            <span>Verify your rank and wallet activity, then mint your Stats NFT.</span>
+            <span>Check your Proof of Ink X rank and live Ink Mainnet wallet activity.</span>
             <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1 text-[13px]">
               How scoring works <ArrowRight className="h-3 w-3" />
             </Link>
@@ -394,7 +266,7 @@ export function LookupWorkspace({
               className="ins-btn-primary flex h-[44px] w-full items-center justify-center gap-2 px-5 disabled:opacity-60"
             >
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-              <span>{loading ? "Checking" : "Verify"}</span>
+              <span>{loading ? "Checking" : "Check"}</span>
             </button>
           </div>
         </div>
@@ -407,10 +279,10 @@ export function LookupWorkspace({
         )}
       </form>
 
-      {/* 2-Column Showcase: Left Stats + 2-Step Mint | Right 3D Tilted NFT Card */}
+      {/* 2-Column Showcase: Left Stats | Right 3D Tilted Stats Card */}
       {(xStats || onchainStats) && (
         <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left 7 columns: Stats Summary + Two-Step Mint Controls */}
+          {/* Left 7 columns: Stats Summary */}
           <div className="space-y-5 lg:col-span-7">
             {/* Unity Power Score Summary */}
             <div className="ink-card rounded-[6px] p-5 sm:p-6">
@@ -524,16 +396,16 @@ export function LookupWorkspace({
                   </div>
                 </>
               ) : (
-                  <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-2.5 text-[13px] text-[#aaa1b7]">
-                    {xStats?.query || xHandle ? (
-                      <>
-                        <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is unranked on
-                        Proof of Ink—your Ink Mainnet activity still counts.
-                      </>
-                    ) : (
-                      "Add an X handle above to include your Proof of Ink rank."
-                    )}
-                  </p>
+                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-4 py-2.5 text-[13px] text-[#aaa1b7]">
+                  {xStats?.query || xHandle ? (
+                    <>
+                      <span className="font-mono text-[#fcfaff]">@{xStats?.query || xHandle}</span> is unranked on
+                      Proof of Ink—your Ink Mainnet activity still counts.
+                    </>
+                  ) : (
+                    "Add an X handle above to include your Proof of Ink rank."
+                  )}
+                </p>
               )}
             </div>
 
@@ -599,161 +471,37 @@ export function LookupWorkspace({
               )}
             </div>
 
-            {/* Clean Two-Step Minting Controls */}
+            {/* Compact Collection & WL Link Card */}
             <div className="ink-card rounded-[6px] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#c5abff]">
-                    Stats NFT · Ink Mainnet
+                    1,111 Collection · Ink Mainnet
                   </p>
-                  <h2 className="mt-1 text-[18px] font-medium tracking-[-0.02em] text-[#fcfaff]">
-                    Mint your Stats NFT for a Phase 2 FCFS spot
-                  </h2>
+                  <p className="mt-1.5 text-[13px] leading-[1.6] text-[#aaa1b7]">
+                    Stats NFT minting is closed. Check Phase 1 Top 5 holder WL eligibility below or explore the
+                    1,111 Collection.
+                  </p>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-[11px]">
-                  {IS_SEPOLIA_MINT && (
-                    <span className="rounded-[4px] border border-[#c9afff]/30 bg-[#231b32] px-2 py-0.5 text-[#c9afff]">
-                      Ink Sepolia
-                    </span>
-                  )}
-                  <Link
-                    href="/collection"
-                    className="rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-2.5 py-0.5 text-[#e2dce9] transition hover:border-[#c9afff]/40 hover:text-[#c9afff]"
-                  >
-                    {contractsDeployed
-                      ? `${unityTotalMinted.toLocaleString()} / 1,111`
-                      : simUnityMinted
-                        ? "1 / 1,111 (Preview)"
-                        : "0 / 1,111"}
-                  </Link>
-                </div>
-              </div>
-
-              {!contractsDeployed && (
-                <p className="mt-3 rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2 text-[12px] text-[#aaa1b7]">
-                  <strong className="font-medium text-[#e2dce9]">Mainnet Stats NFT launching soon.</strong> You can
-                  still check your score and WL eligibility below.
-                </p>
-              )}
-
-              <XVerificationPanel
-                initialXStatus={initialXStatus}
-                onStateChange={handleXStateChange}
-              />
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {/* Step 1 */}
-                <button
-                  type="button"
-                  onClick={handleMintStats}
-                  disabled={
-                    mintingStep !== null ||
-                    !contractsDeployed ||
-                    !xVerify.connected ||
-                    !xVerify.bound
-                  }
-                  className="ins-btn-primary flex items-center justify-center gap-2 px-5 py-3 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {mintingStep === "stats" ? (
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                  ) : effectiveHasStats ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                  <span className="truncate text-[14px]">
-                    {contractsDeployed
-                      ? effectiveHasStats
-                        ? "Update Stats NFT"
-                        : "Mint Stats NFT"
-                      : "Mainnet Stats NFT launching soon"}
-                  </span>
-                </button>
-
-                {/* Phase 2 */}
                 <Link
                   href="/collection"
-                  className="flex items-center justify-center gap-2 rounded-[4px] border border-[#c9afff]/45 bg-[#1d1925] px-5 py-3 text-[14px] font-medium text-[#fcfaff] transition hover:bg-[#282135]"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] border border-[#c9afff]/45 bg-[#1d1925] px-4 py-2.5 text-[13px] font-medium text-[#fcfaff] transition hover:bg-[#282135]"
                 >
                   <ShieldCheck className="h-4 w-4 text-[#c9afff]" />
-                  <span className="truncate">Check WL eligibility</span>
+                  <span>Explore 1,111 Collection</span>
                 </Link>
               </div>
-
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                <Link
-                  href="/docs"
-                  className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"
-                >
-                  Read docs <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  href="/collection"
-                  className="ins-link-secondary inline-flex items-center gap-1 text-[12px]"
-                >
-                  Open 1,111 Collection <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              {txStatus && (
-                <div className="mt-3.5 rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] px-3.5 py-2.5 text-[12px] text-[#e2dce9]">
-                  <div>{txStatus}</div>
-                  {txHash && (
-                    <a
-                      href={`${MINT_CHAIN.blockExplorerUrls[0]}/tx/${txHash}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 font-mono text-[#c5abff] hover:text-[#e8dfff] hover:underline"
-                    >
-                      View on {MINT_CHAIN.name} Explorer <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Right 5 columns: Interactive 3D Tilted NFT Card + Artwork Toggle */}
+          {/* Right 5 columns: Interactive 3D Tilted Stats Card */}
           <div className="lg:sticky lg:top-[88px] lg:col-span-5">
             <div className="ink-card rounded-[6px] p-5 sm:p-6">
-              {/* Toggle Bar */}
               <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex rounded-[4px] border border-[#f5f0ff]/[0.1] bg-[#0c0b10] p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setArtworkTab("stats")}
-                    className={`rounded-[3px] px-3 py-1.5 text-[12px] font-medium transition ${
-                      artworkTab === "stats"
-                        ? "bg-[#231b32] text-[#fcfaff]"
-                        : "text-[#aaa1b7] hover:text-[#fcfaff]"
-                    }`}
-                  >
-                    Stats NFT
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setArtworkTab("unity")}
-                    className={`rounded-[3px] px-3 py-1.5 text-[12px] font-medium transition ${
-                      artworkTab === "unity"
-                        ? "bg-[#231b32] text-[#fcfaff]"
-                        : "text-[#aaa1b7] hover:text-[#fcfaff]"
-                    }`}
-                  >
-                    Unity Collection
-                  </button>
-                </div>
-
-                <span className="font-mono text-[11px] text-[#c5abff]">
-                  {artworkTab === "stats"
-                    ? effectiveHasStats
-                      ? "Minted"
-                      : "Live Preview"
-                    : effectiveHasUnity
-                      ? "Minted"
-                      : effectiveHasStats
-                        ? "Unlocked"
-                        : "Stats Gated"}
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#e2dce9]">
+                  Unity Stats Card
                 </span>
+                <span className="font-mono text-[11px] text-[#c5abff]">Live Preview</span>
               </div>
 
               {/* 3D Tilted Interactive Stage */}
@@ -794,26 +542,11 @@ export function LookupWorkspace({
                   <div className="relative overflow-hidden rounded-[8px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={artworkTab === "stats" ? statsSvgDataUri : unitySvgDataUri}
-                      alt={
-                        artworkTab === "stats"
-                          ? "Ink Unity Stats NFT Onchain Artwork"
-                          : "Unity 1,111 Collection Onchain Artwork"
-                      }
+                      src={statsSvgDataUri}
+                      alt="Ink Unity Stats Card Preview"
                       style={{ colorScheme: "only dark" }}
-                      className={`block h-auto w-full rounded-[8px] transition duration-300 ${
-                        artworkTab === "unity" && !effectiveHasStats ? "opacity-65 grayscale-[25%]" : "opacity-100"
-                      }`}
+                      className="block h-auto w-full rounded-[8px]"
                     />
-
-                    {artworkTab === "unity" && !effectiveHasStats && (
-                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0c0b10]/45 backdrop-blur-[2px]">
-                        <div className="flex items-center gap-1.5 rounded-[4px] border border-[#f5f0ff]/[0.16] bg-[#141219]/95 px-3 py-1.5 font-mono text-[11px] text-[#fcfaff]">
-                          <Lock className="h-3.5 w-3.5 text-[#c9afff]" />
-                          <span>Mint Stats NFT to unlock</span>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
@@ -821,18 +554,16 @@ export function LookupWorkspace({
               {/* Metadata strip */}
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#f5f0ff]/[0.08] pt-4 text-center font-mono text-[11px]">
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Supply</div>
-                  <div className="mt-0.5 text-[#fcfaff]">1,111 Cap</div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Network</div>
+                  <div className="mt-0.5 text-[#fcfaff]">Ink Mainnet</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Renderer</div>
-                  <div className="mt-0.5 text-[#fcfaff]">100% Onchain</div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Score</div>
+                  <div className="mt-0.5 text-[#fcfaff]">{unityPowerScore} / 1,000</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Gate</div>
-                  <div className="mt-0.5 flex items-center justify-center gap-1 text-[#c9afff]">
-                    <Layers className="h-3 w-3" /> Phase 2 FCFS
-                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#aaa1b7]">Tier</div>
+                  <div className="mt-0.5 text-[#c9afff]">{unityTier}</div>
                 </div>
               </div>
             </div>

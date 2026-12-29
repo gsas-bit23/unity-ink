@@ -5,7 +5,7 @@ import { CollectionWorkspace } from "@/components/CollectionWorkspace";
 export const metadata: Metadata = {
   title: "1,111 Collection — Unity on Ink",
   description:
-    "Explore the 1,111-supply onchain Unity NFT collection on Ink. Check wallet eligibility and mint once you hold an Ink Unity Stats NFT.",
+    "Explore the 1,111-supply Unity NFT collection on Ink Mainnet and check Top 5 holder WL eligibility.",
 };
 
 export default function CollectionPage() {

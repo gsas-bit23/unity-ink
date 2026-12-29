@@ -2,12 +2,10 @@
 /**
  * Unity allowlist snapshot (Ink Mainnet, chain 57073)
  *
- * Rebuilds the OpenSea Studio Drop allowlist CSVs from live on-chain data:
+ * Rebuilds the OpenSea Studio Drop allowlist CSV from live on-chain data:
  *   Phase 1 (GTD / Priority FCFS): holders of WIRED, QUOTRONS, Templars of the Storm,
  *            THINKERS_ and Primordia. Each wallet appears strictly once, no matter how
  *            many NFTs or how many of the 5 collections it holds.
- *   Phase 2 (Stats NFT FCFS): holders of the Unity Stats NFT on Ink Mainnet
- *            (pass --stats 0x... or set STATS_NFT_ADDRESS / NEXT_PUBLIC_STATS_NFT_ADDRESS).
  *
  * How holders are found: every ERC-721 Transfer event since each contract was deployed is
  * replayed (the last transfer of each token decides its current owner), then each candidate
@@ -15,16 +13,14 @@
  * Burn / zero addresses are removed.
  *
  * Usage:
- *   node scripts/snapshot-allowlists.mjs                 # Phase 1 (+ Phase 2 if a stats address is given)
- *   node scripts/snapshot-allowlists.mjs --stats 0x...   # also snapshot Phase 2
- *   node scripts/snapshot-allowlists.mjs --out <dir>     # output directory
- *   node scripts/snapshot-allowlists.mjs --exclude-contracts   # drop contract wallets (marketplaces, vaults)
+ *   node scripts/snapshot-allowlists.mjs                      # Snapshot Phase 1 Top 5 holders
+ *   node scripts/snapshot-allowlists.mjs --out <dir>          # Output directory
+ *   node scripts/snapshot-allowlists.mjs --exclude-contracts  # Drop contract wallets (marketplaces, vaults)
  *
  * Output (default: /workspace/unity-collection-art/opensea-drop):
- *   allowlist-phase1-gtd-top5.csv, allowlist-phase1-summary.json,
- *   allowlist-phase2-stats-nft.csv, allowlist-phase2-summary.json (when Phase 2 runs)
+ *   allowlist-phase1-gtd-top5.csv, allowlist-phase1-summary.json
  */
-import { createPublicClient, http, fallback, parseAbi, getAddress, formatEther } from "viem";
+import { createPublicClient, http, fallback, parseAbi, getAddress } from "viem";
 import { ink } from "viem/chains";
 import fs from "node:fs";
 import path from "node:path";
@@ -50,7 +46,6 @@ const args = process.argv.slice(2);
 const argVal = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
 const OUT_DIR = argVal("--out") || "/workspace/unity-collection-art/opensea-drop";
 const EXCLUDE_CONTRACTS = args.includes("--exclude-contracts");
-const STATS_ADDR = argVal("--stats") || process.env.STATS_NFT_ADDRESS || process.env.NEXT_PUBLIC_STATS_NFT_ADDRESS || "";
 const CACHE_DIR = argVal("--cache") || path.join(OUT_DIR, ".snapshot-cache");
 
 const client = createPublicClient({
@@ -91,7 +86,6 @@ async function currentOwners(address, latest) {
   if (fs.existsSync(cacheFile)) state = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
   let from = state.nextBlock !== null ? BigInt(state.nextBlock) : await deploymentBlock(address, latest);
   const owners = new Map(Object.entries(state.owners));
-  const started = from;
   // Fetch CONCURRENCY ranges in parallel, but apply them strictly in block order.
   const CONCURRENCY = Number(process.env.SNAPSHOT_CONCURRENCY || 12);
   let sinceSave = 0n;
@@ -224,35 +218,6 @@ async function main() {
   };
   fs.writeFileSync(path.join(OUT_DIR, "allowlist-phase1-summary.json"), JSON.stringify(summary, null, 2) + "\n");
   console.log(JSON.stringify({ ...summary, contractWallets: `${contractWallets.length} (see summary file)` }, null, 2));
-
-  // Phase 2: Unity Stats NFT holders on Ink Mainnet (only if deployed there)
-  if (STATS_ADDR && /^0x[0-9a-fA-F]{40}$/.test(STATS_ADDR)) {
-    const stats = getAddress(STATS_ADDR);
-    const code = await client.getCode({ address: stats });
-    if (!code || code === "0x") {
-      console.log(`Phase 2 skipped: no contract at ${stats} on Ink Mainnet (Unity Stats NFT not deployed there yet).`);
-    } else {
-      const r = await snapshotCollection({ key: "STATS", name: "Unity Stats NFT", address: stats, opensea: "" }, latest);
-      let holders = r.holders;
-      if (EXCLUDE_CONTRACTS) { const keep = []; for (const w of holders) if (!(await isContract(w))) keep.push(w); holders = keep; }
-      const p2 = path.join(OUT_DIR, "allowlist-phase2-stats-nft.csv");
-      writeCsv(p2, holders);
-      const phase1 = new Set(union);
-      const s2 = {
-        phase: "Phase 2 - Stats NFT FCFS, 1 WL spot per wallet",
-        chain: { name: "Ink Mainnet", chainId: CHAIN_ID },
-        snapshotBlock: Number(latest),
-        statsNft: stats,
-        uniqueHolders: holders.length,
-        alsoInPhase1: holders.filter((w) => phase1.has(w)).length,
-        allowlistCsv: p2,
-      };
-      fs.writeFileSync(path.join(OUT_DIR, "allowlist-phase2-summary.json"), JSON.stringify(s2, null, 2) + "\n");
-      console.log(JSON.stringify(s2, null, 2));
-    }
-  } else {
-    console.log("Phase 2 skipped: no Unity Stats NFT address given (use --stats 0x...).");
-  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
