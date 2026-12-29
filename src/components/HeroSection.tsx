@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { UnityMark } from "@/components/UnityLogo";
+import { MintButton, MintCountdown } from "@/components/MintStatus";
 
 export function HeroSection() {
   return (
@@ -44,13 +45,15 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-4 max-w-[500px] text-[16px] leading-[1.6] text-[#b4a7d6] sm:text-[18px]">
-              Check your Proof of Ink rank and Ink Mainnet activity, and see if your wallet qualifies for the 1,111 collectible 3D vinyl collection.
+              1,111 collectible 3D vinyl NFTs on Ink.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:justify-start">
+              <MintButton className="w-full sm:w-auto" />
+
               <Link
                 href="/stats"
-                className="ins-btn-primary inline-flex items-center gap-2 px-6 py-3.5"
+                className="ins-link-secondary inline-flex items-center gap-1.5 py-2"
               >
                 Check your stats
                 <ArrowRight className="h-4 w-4" />
@@ -58,11 +61,15 @@ export function HeroSection() {
 
               <Link
                 href="/collection"
-                className="ins-btn-raised inline-flex items-center gap-2 px-5 py-3.5 text-[14px]"
+                className="ins-link-secondary inline-flex items-center gap-1.5 py-2 text-[14px]"
               >
                 <Sparkles className="h-4 w-4 text-[#d3b8ff]" />
                 Explore 1,111 art
               </Link>
+            </div>
+
+            <div className="mt-6">
+              <MintCountdown />
             </div>
           </div>
 

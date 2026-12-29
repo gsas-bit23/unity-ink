@@ -33,8 +33,7 @@ export function ManifestoSection() {
             <Flame className="h-5 w-5 text-[#c5abff]" />
             <h3 className="mt-4 text-lg font-medium tracking-[-0.02em] text-[#f5f0ff]">2. Top 5 holder allowlist</h3>
             <p className="mt-2 text-sm leading-relaxed text-[#aaa1b7]">
-              Wallets holding any of the Top 5 Ink NFT collections qualify for 1 Phase 1 GTD (Priority FCFS) allowlist
-              spot for the 1,111 Collection.
+              Top 5 holder allowlist wallets mint first. Then everyone can mint for free on OpenSea.
             </p>
           </div>
 

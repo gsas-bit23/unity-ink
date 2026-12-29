@@ -479,8 +479,7 @@ export function LookupWorkspace({
                     1,111 Collection · Ink Mainnet
                   </p>
                   <p className="mt-1.5 text-[13px] leading-[1.6] text-[#aaa1b7]">
-                    Stats NFT minting is closed. Check Phase 1 Top 5 holder WL eligibility below or explore the
-                    1,111 Collection.
+                    Free mint on OpenSea. 1 per wallet in each phase.
                   </p>
                 </div>
                 <Link

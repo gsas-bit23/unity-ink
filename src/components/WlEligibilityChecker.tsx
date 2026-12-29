@@ -5,6 +5,8 @@ import { ArrowRight, CheckCircle2, ExternalLink, Search, ShieldCheck, Wallet, XC
 import { isAddress } from "viem";
 import { useUnity } from "@/components/UnityProvider";
 import { PARTNER_COLLECTIONS } from "@/lib/partnerCollections";
+import { MINT, getMintPhase } from "@/lib/mint";
+import { useMintNow } from "@/components/MintStatus";
 
 interface CollectionResult {
   key: string;
@@ -34,6 +36,8 @@ export function WlEligibilityChecker({
   id?: string;
 }) {
   const { connectedAddress, connectWallet, connecting } = useUnity();
+  const now = useMintNow();
+  const phase = now === null ? null : getMintPhase(now);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +87,7 @@ export function WlEligibilityChecker({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[#c9afff]" />
           <h2 className={`${compact ? "text-[18px]" : "text-[22px]"} font-medium tracking-[-0.02em] text-[#fcfaff]`}>
-            WL eligibility checker
+            Top 5 holder checker
           </h2>
         </div>
         <span className="rounded-[4px] border border-[#c9afff]/30 bg-[#231b32] px-2 py-0.5 font-mono text-[11px] text-[#c9afff]">
@@ -91,8 +95,7 @@ export function WlEligibilityChecker({
         </span>
       </div>
       <p className="mt-2 text-[13px] leading-[1.6] text-[#aaa1b7]">
-        Connect your wallet or paste any 0x address. We read your Top 5 Ink NFT balances live on Ink Mainnet to check
-        Phase 1 (GTD / Priority FCFS) eligibility.
+        See current Top 5 NFT holdings. The early mint uses a saved allowlist; check your access on OpenSea.
       </p>
 
       <form
@@ -178,13 +181,12 @@ export function WlEligibilityChecker({
               )}
               <div>
                 <div className="text-[14px] font-medium text-[#fcfaff]">
-                  {result.phase1Eligible ? "Phase 1: GTD / Priority FCFS (1 WL spot)" : "Phase 1: Not eligible"}
+                  {result.phase1Eligible ? "Currently holds a Top 5 NFT" : "No Top 5 NFTs held currently"}
                 </div>
                 <p className="mt-1 text-[12px] leading-[1.55] text-[#aaa1b7]">
                   {result.phase1Eligible ? (
                     <>
-                      Holds <span className="text-[#e2dce9]">{result.heldCollections.join(", ")}</span>. This wallet
-                      gets 1 WL spot in Phase 1.
+                      Holds <span className="text-[#e2dce9]">{result.heldCollections.join(", ")}</span>.
                     </>
                   ) : (
                     <>This wallet does not hold any of the Top 5 Ink collections.</>
@@ -217,21 +219,20 @@ export function WlEligibilityChecker({
               })}
             </div>
             <p className="mt-2.5 text-[11px] leading-[1.5] text-[#aaa1b7]">
-              1 WL max per wallet, no matter how many NFTs you hold or how many of the 5 collections you hold.
+              Each allowlisted wallet can mint 1 during the Top 5 phase, and 1 more during the public phase.
             </p>
           </div>
 
           {!result.phase1Eligible && (
             <p className="text-[12px] leading-[1.55] text-[#aaa1b7]">
-              Not on the Phase 1 allowlist. Hold at least 1 NFT from WIRED, QUOTRONS, Templars of the Storm, THINKERS_
-              or Primordia to qualify for 1 WL spot.
+              {phase === "ended" ? "The mint has ended." : phase === "public" ? "The public mint is open to everyone on OpenSea." : "Check OpenSea for your early mint access."}
             </p>
           )}
 
-          <p className="flex items-center gap-1 text-[11px] text-[#aaa1b7]">
-            Phase 1 is first come, first served on the OpenSea Studio Drop (1 per wallet).{" "}
+          <a href={MINT.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[12px] text-[#c9afff]">
+            {phase === "ended" ? "View Unity on OpenSea" : "Check your mint access on OpenSea"}{" "}
             <ArrowRight className="h-3 w-3" />
-          </p>
+          </a>
         </div>
       )}
     </div>

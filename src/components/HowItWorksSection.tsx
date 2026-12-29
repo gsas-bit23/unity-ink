@@ -23,13 +23,13 @@ const NODES = [
   },
   {
     title: "Top 5 Holders",
-    subtitle: "WL Eligibility",
+    subtitle: "Early mint",
     icon: ShieldCheck,
     delayClass: "unity-beam-pulse-delay-3",
   },
   {
     title: "1,111 Unity",
-    subtitle: "Ink Mainnet Drop",
+    subtitle: "Free mint on OpenSea",
     icon: Layers,
     delayClass: "unity-beam-pulse-delay-4",
   },

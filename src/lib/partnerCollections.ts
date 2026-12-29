@@ -1,6 +1,6 @@
 /**
  * Top 5 Ink Mainnet NFT collections whose holders qualify for
- * Phase 1 — GTD (Priority FCFS) of the Unity 1,111 Collection.
+ * the Top 5 holder snapshot of the Unity 1,111 Collection.
  *
  * Addresses verified on Ink Mainnet (chain 57073) by reading name()/symbol()
  * on-chain and matching each contract to its OpenSea collection page.

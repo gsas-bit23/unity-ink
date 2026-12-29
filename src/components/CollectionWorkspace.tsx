@@ -12,10 +12,9 @@ export function CollectionWorkspace() {
     <>
       <CollectionShowcase variant="hero" />
 
-      <CollectionGallery />
+      <MintPhasesSection checkerId="collection-wl-checker" showCountdown={false} />
 
-      {/* Top 5 holder allowlist on OpenSea Studio Drop + live WL eligibility checker */}
-      <MintPhasesSection checkerId="collection-wl-checker" />
+      <CollectionGallery />
 
       {/* Compact Docs Link Strip */}
       <section className="border-t border-[#f5f0ff]/[0.07] py-10 sm:py-12">

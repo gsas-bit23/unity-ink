@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { INK_MAINNET, MINT_CHAIN } from "@/lib/contracts";
 import { UnityMark } from "@/components/UnityLogo";
+import { MINT } from "@/lib/mint";
 
 const FOOTER_ROUTES = [
   { href: "/", label: "Overview" },
@@ -59,6 +60,15 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[#e8dcff]/[0.08] pt-4 font-mono text-[11px] text-[#b4a7d6]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a
+              href={MINT.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 transition hover:text-[#d3b8ff]"
+            >
+              Unity on OpenSea <ArrowUpRight className="h-3 w-3" />
+            </a>
+
             <a
               href={INK_MAINNET.blockExplorerUrls[0]}
               target="_blank"

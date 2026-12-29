@@ -9,10 +9,10 @@ import React, {
   useState,
 } from "react";
 import { createPublicClient, http } from "viem";
+import { MINT } from "@/lib/mint";
 import {
   MINT_CHAIN,
-  MAINNET_UNITY_NFT_ADDRESS,
-  UNITY_COLLECTION_ABI,
+
 } from "@/lib/contracts";
 
 interface EthereumProvider {
@@ -27,7 +27,7 @@ export interface UnityContextValue {
   connecting: boolean;
   connectWallet: () => Promise<void>;
   switchToInk: () => Promise<void>;
-  unityTotalMinted: number;
+  unityTotalMinted: number | null;
 }
 
 const UnityContext = createContext<UnityContextValue | null>(null);
@@ -57,8 +57,7 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
   const [chainId, setChainId] = useState<number | null>(null);
   const [connecting, setConnecting] = useState(false);
 
-  const unityCollectionDeployed = Boolean(MAINNET_UNITY_NFT_ADDRESS);
-  const [unityTotalMinted, setUnityTotalMinted] = useState<number>(0);
+  const [unityTotalMinted, setUnityTotalMinted] = useState<number | null>(null);
 
   const switchToInk = useCallback(async () => {
     const eth = getProvider();
@@ -148,25 +147,36 @@ export function UnityProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+
   useEffect(() => {
-    if (!unityCollectionDeployed) return;
     let cancelled = false;
-    void inkPublicClient
-      .readContract({
-        address: MAINNET_UNITY_NFT_ADDRESS as `0x${string}`,
-        abi: UNITY_COLLECTION_ABI,
-        functionName: "totalMinted",
-      })
-      .then((totalMinted) => {
-        if (!cancelled) setUnityTotalMinted(Number(totalMinted));
-      })
-      .catch(() => {
-        // Ignore read failures
-      });
+    const readSupply = async () => {
+      try {
+        const totalSupply = await inkPublicClient.readContract({
+          address: MINT.contract,
+          abi: [{
+            type: "function",
+            name: "totalSupply",
+            stateMutability: "view",
+            inputs: [],
+            outputs: [{ type: "uint256" }],
+          }],
+          functionName: "totalSupply",
+        });
+        if (!cancelled) setUnityTotalMinted(Number(totalSupply));
+      } catch {
+        if (!cancelled) setUnityTotalMinted(null);
+      }
+    };
+    void readSupply();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void readSupply();
+    }, 30000);
     return () => {
       cancelled = true;
+      window.clearInterval(interval);
     };
-  }, [unityCollectionDeployed]);
+  }, []);
 
   const value = useMemo<UnityContextValue>(
     () => ({

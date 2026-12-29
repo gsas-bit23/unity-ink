@@ -13,11 +13,13 @@ import {
 } from "lucide-react";
 import { INK_MAINNET } from "@/lib/contracts";
 import { PARTNER_COLLECTIONS } from "@/lib/partnerCollections";
+import { MINT } from "@/lib/mint";
+import { LocalMintTime, LocalTimeZone, MintButton, MintCountdown } from "@/components/MintStatus";
 
 export const metadata: Metadata = {
   title: "Docs — Unity on Ink",
   description:
-    "Learn how Unity works, how Unity Power Score and tiers are calculated, and how the 1,111 Collection allowlist works on Ink Mainnet.",
+    "Learn how to mint the free 1,111 Unity Collection on OpenSea and how Unity Power Score and tiers are calculated.",
 };
 
 const HOW_IT_WORKS_STEPS = [
@@ -39,10 +41,10 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "03",
-    title: "Check your WL spot",
-    body: "Top 5 Ink NFT holders receive 1 Phase 1 GTD (Priority FCFS) allowlist spot per wallet for the 1,111 Collection on OpenSea Studio.",
-    href: "/collection",
-    cta: "Open 1,111 Collection",
+    title: "Mint on OpenSea",
+    body: "Mint a free Unity NFT on OpenSea during the Top 5 holder phase or the public phase. You don't need to check your stats to mint.",
+    href: MINT.url,
+    cta: "Open Unity on OpenSea",
     icon: Layers,
   },
 ] as const;
@@ -88,13 +90,13 @@ const COLLECTION_RULES = [
   },
   {
     label: "Wallet Limit",
-    value: "1 per wallet",
-    detail: "Each eligible wallet can mint one Unity Collection NFT.",
+    value: "1 per wallet, each phase",
+    detail: "A Top 5 allowlist wallet can mint 1 in the early phase and 1 more in the public phase, for 2 in total. Other wallets can mint 1 in the public phase.",
   },
   {
-    label: "Mint Venue",
-    value: "OpenSea Studio Drop",
-    detail: "The 1,111 Collection mints on OpenSea Studio on Ink Mainnet.",
+    label: "Mint price",
+    value: "Free",
+    detail: "Mint on OpenSea on Ink Mainnet. You still pay the network gas fee.",
   },
 ] as const;
 
@@ -115,11 +117,12 @@ export default function DocsPage() {
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[#aaa1b7] sm:text-[16px]">
           A plain-language guide to how Unity works, how your Unity Power Score and tiers are calculated,
-          and how the 1,111 Collection allowlist works on Ink Mainnet.
+          and how to mint the 1,111 Collection on Ink Mainnet.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <Link href="/stats" className="ins-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[14px]">
+          <MintButton />
+          <Link href="/stats" className="ins-btn-raised inline-flex items-center gap-2 px-5 py-2.5 text-[14px]">
             Check your stats
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -136,10 +139,10 @@ export default function DocsPage() {
           01 · How Unity Works
         </p>
         <h2 className="mt-2 text-[26px] font-medium tracking-[-0.03em] text-[#fcfaff] sm:text-[32px]">
-          Three simple steps from profile to collection
+          Explore Unity and mint
         </h2>
         <p className="mt-2 max-w-[640px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-          Unity brings together your Ink community voice on X and your live wallet activity on Ink Mainnet.
+          Unity brings together your Ink community voice on X and your live wallet activity on Ink Mainnet. Checking your stats is optional.
         </p>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -164,6 +167,7 @@ export default function DocsPage() {
               <div className="mt-5 border-t border-[#f5f0ff]/[0.07] pt-3.5">
                 <Link
                   href={href}
+                  {...(href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}
                   className="ins-link-secondary inline-flex items-center gap-1.5 text-[13px]"
                 >
                   {cta}
@@ -258,14 +262,14 @@ export default function DocsPage() {
       {/* 3. 1,111 Collection & Allowlist */}
       <section className="mt-14 border-t border-[#f5f0ff]/[0.08] pt-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c5abff]">
-          03 · 1,111 Collection &amp; Allowlist
+          03 · 1,111 Collection &amp; Mint
         </p>
         <h2 className="mt-2 text-[26px] font-medium tracking-[-0.03em] text-[#fcfaff] sm:text-[32px]">
-          1,111 supply, 1 per wallet
+          1,111 supply, free to mint
         </h2>
         <p className="mt-2 max-w-[660px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-          The Unity Collection is capped at 1,111 pieces and limited to 1 per wallet. It mints on the
-          OpenSea Studio Drop on Ink Mainnet.
+          The Unity Collection is capped at 1,111 pieces. Mint for free on OpenSea on Ink Mainnet; network
+          gas applies. Both phases draw from the same supply.
         </p>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -285,14 +289,16 @@ export default function DocsPage() {
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="ink-card rounded-[6px] p-5 sm:p-6">
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#c5abff]">
-              Phase 1 · GTD (Priority FCFS)
+              1 · Early mint
             </div>
             <h3 className="mt-2 text-[17px] font-medium text-[#fcfaff]">Top 5 Ink NFT holders</h3>
             <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
-              If your wallet holds at least 1 NFT from WIRED, QUOTRONS, Templars of the Storm, THINKERS_ or
-              Primordia, it gets 1 WL spot in Phase 1. Holding more than 1 NFT, or holding from several of
-              these collections, still gives 1 WL only. Phase 1 is first come, first served among eligible
-              holders.
+              The OpenSea allowlist has 2,207 wallets. It is based on a snapshot of wallets holding WIRED, QUOTRONS, Templars of the Storm, THINKERS_ or Primordia, taken on <LocalMintTime value={MINT.snapshot} />. Contract addresses were excluded. Each allowlisted wallet can
+              mint 1 NFT in this phase, regardless of how many Top 5 NFTs it held. Buying a Top 5 NFT after
+              the snapshot does not add a wallet to this allowlist.
+            </p>
+            <p className="mt-3 text-[13px] font-medium leading-[1.6] text-[#e2dce9]">
+              <LocalMintTime value={MINT.top5Start} end={MINT.publicStart} />
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {PARTNER_COLLECTIONS.map((c) => (
@@ -308,24 +314,47 @@ export default function DocsPage() {
               ))}
             </div>
             <Link href="/collection" className="ins-link-secondary mt-4 inline-flex items-center gap-1.5 text-[13px]">
-              Check WL eligibility <ArrowRight className="h-3.5 w-3.5" />
+              View mint schedule <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           <div className="ink-card rounded-[6px] p-5 sm:p-6">
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#c5abff]">
-              Updates &amp; Later Stages
+              2 · Open to everyone
             </div>
-            <h3 className="mt-2 text-[17px] font-medium text-[#fcfaff]">Stats NFT &amp; additional stages</h3>
+            <h3 className="mt-2 text-[17px] font-medium text-[#fcfaff]">Public mint</h3>
             <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
-              Unity Stats NFT minting is closed on Ink Mainnet (0 minted) and is not part of the 1,111
-              Collection allowlist. Your Proof of Ink X rank and Ink Mainnet wallet stats remain available
-              anytime on the Stats page. Details on any later mint stages will be shared separately.
+              Anyone can connect a wallet on OpenSea and mint 1 free Unity NFT. No allowlist is needed.
+              Wallets that minted during the Top 5 phase can mint one additional NFT in the public phase.
             </p>
-            <Link href="/stats" className="ins-link-secondary mt-4 inline-flex items-center gap-1.5 text-[13px]">
-              Check your stats <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <p className="mt-3 text-[13px] font-medium leading-[1.6] text-[#e2dce9]">
+              <LocalMintTime value={MINT.publicStart} end={MINT.end} />
+            </p>
+            <a href={MINT.url} target="_blank" rel="noreferrer" className="ins-link-secondary mt-4 inline-flex items-center gap-1.5 text-[13px]">
+              Open Unity on OpenSea <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <MintCountdown />
+          <div className="ink-card rounded-[6px] p-5 sm:p-6">
+            <h3 className="text-[17px] font-medium text-[#fcfaff]">Art and reveal</h3>
+            <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
+              Minted NFTs will show hidden art until the reveal. No reveal date has been set.
+            </p>
+            <div className="mt-3 font-mono text-[11px] text-[#b4a7d6]"><LocalTimeZone /></div>
+          </div>
+        </div>
+
+        <div className="ink-card mt-4 rounded-[6px] p-5 sm:p-6">
+          <h3 className="text-[17px] font-medium text-[#fcfaff]">Unity Stats NFT</h3>
+          <p className="mt-2 text-[14px] leading-[1.6] text-[#aaa1b7]">
+            Unity Stats NFT minting is closed on Ink Mainnet (0 minted) and is not required to mint the Unity Collection. Your Proof of Ink X rank and Ink Mainnet wallet stats remain available on the Stats page.
+          </p>
+          <Link href="/stats" className="ins-link-secondary mt-4 inline-flex items-center gap-1.5 text-[13px]">
+            Check your stats <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </section>
 
@@ -338,9 +367,8 @@ export default function DocsPage() {
           Ink Mainnet &amp; explorer links
         </h2>
         <p className="mt-2 max-w-[660px] text-[14px] leading-[1.65] text-[#aaa1b7]">
-          Unity runs on Ink Mainnet (Chain {INK_MAINNET.id}). Wallet stats and Phase 1 allowlist
-          eligibility are read live from Ink Mainnet, and the 1,111 Collection mints on the OpenSea
-          Studio Drop on Ink Mainnet.
+          Unity runs on Ink Mainnet (Chain {INK_MAINNET.id}). Wallet stats and the holder checker read
+          current data from Ink Mainnet. OpenSea determines access to the early mint using the saved allowlist.
         </p>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -366,6 +394,20 @@ export default function DocsPage() {
                   Explorer <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
+              <div className="rounded-[4px] border border-[#f5f0ff]/[0.08] bg-[#0c0b10] px-3.5 py-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-[#fcfaff]">Unity Collection contract</div>
+                  <a
+                    href={"https://explorer.inkonchain.com/address/" + MINT.contract}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 text-[#c5abff] transition hover:text-[#e8dfff]"
+                  >
+                    Explorer <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                <div className="mt-1 break-all text-[11px] text-[#aaa1b7]">{MINT.contract}</div>
+              </div>
             </div>
           </div>
 
@@ -373,7 +415,7 @@ export default function DocsPage() {
           <div className="ink-card rounded-[6px] p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[#fcfaff]">
               <ShieldCheck className="h-4 w-4 text-[#c9afff]" />
-              <h3 className="text-[16px] font-medium">Phase 1 Eligible Collections (Ink Mainnet)</h3>
+              <h3 className="text-[16px] font-medium">Top 5 Collections (Ink Mainnet)</h3>
             </div>
 
             <div className="mt-4 space-y-2.5">

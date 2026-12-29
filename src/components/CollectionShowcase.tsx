@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useUnity } from "@/components/UnityProvider";
 import { NftShuffleTrio } from "@/components/NftShuffleTrio";
+import { MintButton, MintCountdown } from "@/components/MintStatus";
 
 interface CollectionShowcaseProps {
   variant?: "preview" | "hero";
@@ -13,7 +14,7 @@ interface CollectionShowcaseProps {
 export function CollectionShowcase({ variant = "preview" }: CollectionShowcaseProps) {
   const { unityTotalMinted } = useUnity();
 
-  const mintedCount = unityTotalMinted;
+  const mintedCount = unityTotalMinted ?? 0;
   const pct = Math.min(100, (mintedCount / 1111) * 100);
   const isHero = variant === "hero";
 
@@ -60,8 +61,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
             )}
 
             <p className="mt-4 max-w-[480px] text-[15px] leading-[1.6] text-[#b4a7d6] sm:text-[16px]">
-              1,111 glossy 3D vinyl drops on Ink Mainnet, 1 per wallet. Phase 1 GTD (Priority FCFS) allowlist for Top 5
-              Ink NFT holders.
+              1,111 glossy 3D vinyl NFTs on Ink Mainnet. Free mint: Top 5 holders first, then everyone.
             </p>
 
             {/* Live Supply Metric Card */}
@@ -72,7 +72,7 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
                   Live Collection Supply
                 </span>
                 <span className="font-mono text-[13px] text-[#fcfaff]">
-                  <strong className="font-semibold text-[#d3b8ff]">{mintedCount.toLocaleString()}</strong> / 1,111 minted
+                  <strong className="font-semibold text-[#d3b8ff]">{unityTotalMinted === null ? "—" : mintedCount.toLocaleString()}</strong> / 1,111 minted
                 </span>
               </div>
 
@@ -84,15 +84,19 @@ export function CollectionShowcase({ variant = "preview" }: CollectionShowcasePr
               </div>
 
               <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-[#b4a7d6]">
-                <span>Mint: OpenSea Studio Drop · Ink Mainnet</span>
-                <span>1 per wallet</span>
+                <span>OpenSea · Ink Mainnet</span>
+                <span>1 per wallet / phase</span>
               </div>
             </div>
 
             {isHero ? (
               <div className="mt-5">
+                <div className="mb-5 space-y-5">
+                  <MintButton />
+                  <MintCountdown />
+                </div>
                 <Link href="/docs" className="ins-link-secondary inline-flex items-center gap-1.5">
-                  How scoring &amp; allowlist work
+                  How scoring &amp; minting work
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

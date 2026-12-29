@@ -489,3 +489,13 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .nft-shuffle-layer-active { animation: none !important; }
 }
+
+/* Mint phase transitions */
+@keyframes unityMintEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.unity-mint-enter { animation: unityMintEnter 360ms ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .unity-mint-enter { animation: none; }
+}
